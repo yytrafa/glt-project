@@ -1,0 +1,31 @@
+<div class="wrap main">
+  <section class="courtbox" aria-label="Court">
+    <svg id="court" viewBox="-8 -1 166 102" role="img" aria-label="Basketball half court with shooting spots">
+      <defs>
+        <pattern id="wood" width="150" height="6" patternUnits="userSpaceOnUse">
+          <rect width="150" height="3" fill="var(--floor)"/><rect y="3" width="150" height="3" fill="var(--floor2)"/>
+          <path d="M37 0v3M96 0v3M64 3v3M128 3v3M10 3v3" stroke="var(--seam,transparent)" stroke-width=".3"/>
+        </pattern>
+        <radialGradient id="arenaLight" cx="50%" cy="28%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#0a1530" stop-opacity=".28"/></radialGradient>
+      </defs>
+      <rect x="-8" y="-1" width="166" height="102" fill="url(#wood)"/>
+      <rect class="cglow" x="-8" y="-1" width="166" height="102" fill="url(#arenaLight)" style="opacity:var(--court-glow,0);pointer-events:none"/>
+      <rect x="50.5" y="0" width="49" height="58" fill="var(--paint)" opacity=".85"/>
+      <g fill="none" stroke="var(--court-line)" stroke-width=".6">
+        <rect x=".3" y=".3" width="149.4" height="99.4"/>
+        <path d="M9 0V29.9A67.5 67.5 0 0 0 141 29.9V0"/>
+        <rect x="50.5" y="0" width="49" height="58"/>
+        <path d="M57 58A18 18 0 0 0 93 58"/>
+        <path d="M57 58A18 18 0 0 1 93 58" stroke-dasharray="2.2 2"/>
+        <path d="M62.5 12A12.5 12.5 0 0 0 87.5 12"/>
+        <path d="M60 100A15 15 0 0 1 90 100"/>
+        <line x1="66" y1="12" x2="84" y2="12" stroke-width="1"/>
+        <circle cx="75" cy="15.75" r="2.25" stroke="var(--accent)" stroke-width=".7"/>
+      </g>
+      <g id="spots"></g>
+    </svg>
+    <div class="legend">
+      <span class="grad"><span>0%</span><b></b><span>100%</span></span>
+      <span><i style="background:var(--none)"></i>No shots</span>
+    </div>
+  </section>

@@ -1,0 +1,28 @@
+  <section class="entry" aria-live="polite">
+    <h2 id="sname">Pick a spot</h2>
+    <div class="sub" id="ssub">Tap one of the spots on the court</div>
+    <div class="range" style="margin-top:14px" role="group" aria-label="Time range" id="rangebox">
+      <button data-r="today" aria-pressed="false">Today</button>
+      <button data-r="7" aria-pressed="false">7 days</button>
+      <button data-r="30" aria-pressed="false">30 days</button>
+      <button data-r="all" aria-pressed="true">All</button>
+    </div>
+    <div class="big"><b id="spct">–</b><span id="sfrac"></span></div>
+    <div class="streak" id="streak"></div>
+    <div class="tap">
+      <button id="hit" disabled>Made +1</button>
+      <button id="miss" disabled>Missed +1</button>
+    </div>
+    <div class="voicerow"><button id="voice" class="voice" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span id="vlabel">Tap to count by voice</span></button><div class="vkb" id="vkb" hidden><label for="vtext">Count by voice</label><div class="vkbrow"><input id="vtext" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Tap, then the keyboard mic"><span id="vfeed" class="vfeed" aria-live="polite"></span><button type="button" id="vclear">Clear</button></div></div><div id="vhint" class="vhint"></div><div class="vhelprow"><button type="button" id="vsay" class="vpill" aria-expanded="false" aria-controls="vsaylist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>What to say</span></button><button type="button" id="vhow" class="vpill vhow"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span id="vhowt">How to use the mic</span></button></div><div id="vsaylist" class="vsaylist" hidden><ul><li><b>Threes:</b> left corner, left wing, left slot, top, right slot, right wing, right corner</li><li><b>Mid-range:</b> left baseline, left wing mid, top mid, right wing mid, right baseline</li><li><b>Paint and line:</b> left block, right block, free throw</li><li><b>בעברית:</b> פינה שמאל, כנף ימין, סלוט שמאל, למעלה, כנף שמאל מיד, בייסליין ימין, בלוק שמאל, עונשין</li></ul></div></div>
+    <div class="setrow">
+      <div><label for="sm">Made</label>
+        <div class="stepper"><button data-step="sm" data-d="-1" aria-label="One less made">−</button><input id="sm" type="number" inputmode="numeric" min="0" value="5"><button data-step="sm" data-d="1" aria-label="One more made">+</button></div></div>
+      <div><label for="sa">Attempts</label>
+        <div class="stepper"><button data-step="sa" data-d="-1" aria-label="One less attempt">−</button><input id="sa" type="number" inputmode="numeric" min="1" value="10"><button data-step="sa" data-d="1" aria-label="One more attempt">+</button></div></div>
+      <button id="addset" disabled>Add set</button>
+    </div>
+    <div class="msg" id="msg"></div>
+    <div class="rowbtns"><button class="ghost" id="undo" disabled>Undo last entry</button></div>
+    <div class="today" id="todayline"></div>
+  </section>
+</div>

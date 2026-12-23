@@ -1,0 +1,29 @@
+<section class="wrap stats">
+  <h2 id="stitle">Your stats</h2>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="two" style="margin-top:20px">
+    <div class="panel">
+      <h3>By zone</h3>
+      <div class="zones" id="zones"></div>
+      <div class="hl" id="hl"></div>
+    </div>
+    <div class="panel">
+      <h3>Trend across sessions</h3>
+      <svg id="trend" role="img" aria-label="Shooting percentage by session"></svg>
+      <div class="keys"><span><i style="background:var(--accent)"></i>Overall</span><span><i style="background:var(--cold)"></i>Threes</span></div>
+    </div>
+  </div>
+
+  <div class="two" style="margin-top:20px">
+    <div class="panel">
+      <h3>All spots, best to worst</h3>
+      <div class="bars" id="bars"></div>
+    </div>
+    <div class="panel">
+      <h3>Session history</h3>
+      <div class="scroll"><table id="hist"><thead><tr><th>Date</th><th>Made</th><th>%</th><th>Threes</th><th></th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+</section>
+<footer class="wrap" id="foot">All shots from the same day are saved as one session.</footer>

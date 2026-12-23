@@ -1,0 +1,39 @@
+header{background:var(--hdr);color:var(--hdr-ink)}
+header>div.wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-block:18px}
+header h1{font-size:clamp(28px,6vw,40px);font-weight:800}
+header .gear{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.1);color:var(--hdr-ink);flex:none}
+header .gear svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+header .gear[aria-current=page]{background:var(--accent);color:#fff}
+.setbox{max-width:720px;margin:20px auto 30px;display:grid;gap:14px}
+.sset{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.sset h2{font-size:18px;margin:0 0 4px}.sset p{margin:0 0 12px;color:var(--mute);font-size:14px}
+.sopts{display:flex;flex-wrap:wrap;gap:8px}
+.sopts button{font:inherit;font-weight:700;font-size:15px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.sopts button[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--bg))}
+.sw{display:inline-flex;gap:2px}.sw i{width:12px;height:12px;border-radius:50%;display:block;border:1px solid rgba(128,128,128,.4)}
+.urow{display:flex;gap:8px}.urow input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.urow button{font:inherit;font-weight:700;padding:0 18px;border-radius:12px;border:0;background:var(--accent);color:#fff;min-height:44px}
+.uerr{color:#ff6b75;font-size:14px;margin-top:6px;min-height:18px}.umsg{color:var(--mute);font-size:14px;margin-top:6px}
+header .brand{display:flex;align-items:center;gap:12px}header .logo{width:46px;height:46px;flex:none;border-radius:11px;box-shadow:0 0 0 1.5px rgba(255,255,255,.18)}
+header p{margin:2px 0 0;opacity:.9;font-size:15px}
+.range{display:flex;gap:4px;background:rgba(0,0,0,.18);padding:4px;border-radius:12px}
+.range button{border:0;background:none;color:#fff;padding:0 14px;min-height:40px;border-radius:9px;font-weight:600;font-size:15px}
+.range button[aria-pressed=true]{background:#fff;color:var(--accent)}
+.entry .range{background:light-dark(#f1ece6,#2a2826)}.entry .range button{color:var(--ink);flex:1;padding:0 6px;white-space:nowrap}.entry .range button[aria-pressed=true]{background:var(--accent);color:#fff}
+#sync{font-size:13px;opacity:.85;margin-top:4px}
+.player{margin-top:10px;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--hdr-ink);font-size:15px}
+.player b{color:var(--accent)}.player span{opacity:.6;font-size:13px}
+.pform{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;max-width:440px}
+.pform label{font-size:13px;color:var(--mute);display:block;margin-bottom:6px}
+.prow{display:flex;gap:8px}.prow input{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;padding:0 12px}
+.prow button{min-height:44px;border-radius:10px;border:0;padding:0 14px;font-weight:700;background:var(--accent);color:#fff}.prow button[type=button]{background:var(--line);color:var(--ink)}
+.plist{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.plist button{min-height:36px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);padding:0 12px;font-size:14px}
+.perr{color:var(--accent);font-size:13px;margin-top:6px;min-height:1em}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;gap:4px;padding:6px 8px max(8px,env(safe-area-inset-bottom));background:var(--hdr);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.25)}
+body{padding-bottom:86px}
+.tabs a{flex:1;max-width:200px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--hdr-ink);text-decoration:none;font-weight:700;font-size:13px;padding:6px 4px;border-radius:12px;opacity:.65;white-space:nowrap}
+.tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs a[aria-current=page]{color:var(--tab-on,var(--accent));opacity:1;background:rgba(255,255,255,.06)}
+.tabs a:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+[hidden]{display:none!important}
+#hsub,#sync,#playerbtn,#pform{display:none!important}

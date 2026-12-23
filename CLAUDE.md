@@ -1,0 +1,58 @@
+# GLT · Green Light Training
+
+Basketball training app: shot tracker on a half court, workouts with a guided timer, workout builder, badges.
+Plain HTML, CSS and JavaScript, no framework. `src/` is joined into one page, `dist/index.html`, and published as a claude.ai artifact:
+https://claude.ai/artifact/6wntDSxLaD8GH86MsAPZVB (public, owned by Rafael)
+
+Two people work on this repo, each with their own Claude Code. Talk to them in Hebrew, short and simple. App text, code and commit messages are in English.
+
+## Commands
+
+- `npm run dev`: preview at http://localhost:5173, rebuilt on every refresh. No account there, so data stays in that browser.
+- `npm run check`: fast checks, no browser.
+- `npm test`: checks plus a real-browser run of the main features; screenshots go to `test-results/`.
+- `npm run build`: writes `dist/index.html`. Never edit `dist/`; it is not in git.
+
+## Working together
+
+Do the git steps yourself; don't make the users type git commands.
+
+1. Start of a task: `git switch main && git pull`, then a new branch such as `rafael/timer-skip`. If there is uncommitted work, ask first.
+2. Check `gh pr list`. If an open pull request touches the same files, say so before starting.
+3. One small topic per branch.
+4. When done: `npm test`, look at the screenshots for visual changes, commit, push, open a pull request with a short description.
+5. Merge only after CI is green and the user says to merge. Never push to `main` directly and never force-push a shared branch.
+6. On a merge conflict, keep both people's intent. If they contradict, ask.
+
+Only Rafael's account can publish (`/publish`), always from an up-to-date `main`. Don't edit the live artifact any other way, or the repo and the app drift apart.
+
+## Code map
+
+`src/index.html` lists every file in load order through `@include` lines. A new file must be added there; `npm run check` catches a missing one.
+
+| Want to change | File in `src/` |
+|---|---|
+| Workouts and exercises | `js/10-data-programs.js`; home versions `js/15-data-home-exercises.js` |
+| Workout list and page | `js/11-workouts.js`, `css/06-workouts.css` |
+| Workout builder | `js/17-builder.js` |
+| Guided timer | `js/20-timer.js`, `css/07-timer-figures-builder.css` |
+| Court spots and zones, dates, colors of percentages | `js/01-core.js` |
+| Logging shots, stats, streaks | `js/03-*` to `js/06-*` |
+| Voice counting | `js/07-voice.js` |
+| Exercise animations | `js/12-*` to `js/14-*` |
+| Badges, tour, settings | `js/21-*`, `js/24-*`, `js/25-*` |
+| Sign-in, saving to the account | `js/22-sign-in.js`, `js/27-account-sync.js` |
+| Designs (skins) | `css/01-base-themes.css`; Arena in `css/09-arena.css` |
+
+## Rules that are easy to break
+
+- All files in `js/` except `00` share one `{ }` scope: no `import`/`export`, and a name can be declared only once across them. Order matters for code that runs while loading.
+- Exercise ids are positions: `program.group.index` (`exId`). Saved history, `HOMEX` and badges use them. Add exercises at the end of a group; inserting or reordering shifts everyone's saved ticks.
+- Don't rename program ids, spot ids, `localStorage` keys or database paths without a migration.
+- User data lives in the artifact database under `players/<username>/`. Never put user data in the repo and never delete it.
+- The page must work when `claude.use(...)` returns `null`: it then saves on the device.
+- Escape user text with `esc()` before it goes into `innerHTML`.
+- Check new UI in Minimal (the default design) and in one dark design, at 390 px width.
+- Scripts can load only from public CDNs, and the page cannot call other servers.
+
+Open problems: `docs/known-issues.md`.

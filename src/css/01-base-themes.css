@@ -1,0 +1,37 @@
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaf8,#121212);--ink:light-dark(#1b1a19,#f1eeea);--mute:light-dark(#6d6862,#a39d96);
+--card:light-dark(#ffffff,#1c1b1a);--line:light-dark(#e6e1da,#2e2c2a);
+--accent:#e8590c;--accent-ink:#ffffff;
+--floor:light-dark(#d9a46a,#6b4a2b);--floor2:light-dark(#cf9a5f,#5f4126);--paint:light-dark(#c4511c,#8a3612);--court-line:light-dark(#ffffff,#efe6da);
+--cold:#2f6fd6;--cool:#7fa9e8;--warm:#f2a23a;--hot:#d6402f;--none:light-dark(#ffffff,#2a2826)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);overflow-x:clip}
+h1,h2,h3{font-family:var(--font-h);line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root{--font:Heebo,system-ui,"Segoe UI",Arial,sans-serif;--font-h:Rubik,Heebo,system-ui,sans-serif;--hdr:var(--accent);--hdr-ink:#fff}
+/* 1 Night court */
+:root[data-skin=night]{color-scheme:dark;--bg:#0e1116;--ink:#eef2f7;--mute:#97a3b4;--card:#171b22;--line:#262c36;--accent:#3d7bfd;--hdr:#0e1116;--hdr-ink:#fff;--tab-on:#7aa5ff;--floor:#3a2a1c;--floor2:#33251a;--paint:#1d3b78;--court-line:#cfe0ff;--none:#232833;--font-h:'Barlow Condensed',Heebo,sans-serif}
+/* 2 Yellow and blue */
+:root[data-skin=yellow]{color-scheme:light;--bg:#f4f6fb;--ink:#0b1f4d;--mute:#5a6788;--card:#fff;--line:#dfe4f0;--accent:#0a3d91;--hdr:#ffd400;--hdr-ink:#0b1f4d;--tab-on:#0a3d91;--floor:#e7c08a;--floor2:#ddb57d;--paint:#0a3d91;--court-line:#fff;--none:#fff;--font-h:'Barlow Condensed',Heebo,sans-serif}
+/* 3 Clean minimal */
+:root[data-skin=minimal]{color-scheme:light;--bg:#ffffff;--ink:#111;--mute:#707070;--card:#fff;--line:#e8e8e8;--accent:#111;--hdr:#fff;--hdr-ink:#111;--tab-on:#111;--floor:#f1ede6;--floor2:#ece7df;--paint:#d9d3c9;--court-line:#111;--none:#fff;--font:Inter,system-ui,sans-serif;--font-h:Inter,system-ui,sans-serif}
+:root[data-skin=minimal] header{border-bottom:1px solid #e8e8e8}:root[data-skin=minimal] .tabs a[aria-current=page]{background:#111;color:#fff}
+/* 4 Streetball asphalt */
+:root[data-skin=street]{color-scheme:dark;--bg:#1a1a1a;--ink:#f3f3f3;--mute:#a5a5a5;--card:#242424;--line:#353535;--accent:#e63946;--hdr:#111;--hdr-ink:#fff;--tab-on:#ff6b75;--floor:#3b3b3b;--floor2:#363636;--paint:#5a2125;--court-line:#f2f2f2;--none:#2c2c2c;--font-h:Oswald,Heebo,sans-serif}
+/* 5 Blue court */
+:root[data-skin=blue]{color-scheme:light;--bg:#f2f7fc;--ink:#0d2740;--mute:#56708a;--card:#fff;--line:#d8e5f1;--accent:#0077b6;--hdr:#0077b6;--hdr-ink:#fff;--floor:#e9c896;--floor2:#e2bf8b;--paint:#0077b6;--court-line:#fff;--none:#fff}
+/* 6 Retro arcade */
+:root[data-skin=arcade]{color-scheme:dark;--bg:#101828;--ink:#f6f7fb;--mute:#9aa7c2;--card:#18223a;--line:#283556;--accent:#ff3d8b;--hdr:#0bb3a6;--hdr-ink:#101828;--tab-on:#ff3d8b;--floor:#20304f;--floor2:#1c2a46;--paint:#3a1f4f;--court-line:#3ff2e3;--none:#25304a;--font-h:Bungee,Heebo,sans-serif}
+/* 7 Classic green */
+:root[data-skin=green]{color-scheme:light;--bg:#f5f7f2;--ink:#16291c;--mute:#5d6f61;--card:#fff;--line:#dfe7da;--accent:#1f7a43;--hdr:#1f5c36;--hdr-ink:#fff;--tab-on:#1f7a43;--floor:#d9b07a;--floor2:#d0a56f;--paint:#2e7d4a;--court-line:#fff;--none:#fff}
+/* 8 Broadcast */
+:root[data-skin=broadcast]{color-scheme:light;--bg:#efefef;--ink:#121212;--mute:#666;--card:#fff;--line:#dcdcdc;--accent:#d7263d;--hdr:#121212;--hdr-ink:#fff;--tab-on:#d7263d;--floor:#cfcfcf;--floor2:#c7c7c7;--paint:#8d8d8d;--court-line:#fff;--none:#fff;--font-h:Oswald,Heebo,sans-serif}
+/* 9 Sunset */
+:root[data-skin=sunset]{color-scheme:light;--bg:#fff7f2;--ink:#2b1712;--mute:#7d6159;--card:#fff;--line:#f3dfd5;--accent:#f0533e;--hdr:linear-gradient(120deg,#ff8a3d,#f0533e 55%,#e6407a);--hdr-ink:#fff;--tab-on:#e6407a;--floor:#f0c79a;--floor2:#e9bd8e;--paint:#f0533e;--court-line:#fff;--none:#fff;--font-h:Nunito,Heebo,sans-serif}
+/* 10 Soft pastel */
+:root[data-skin=pastel]{color-scheme:light;--bg:#f6fbf9;--ink:#253238;--mute:#6f8288;--card:#fff;--line:#dfeeea;--accent:#e8664a;--hdr:#bfe9dc;--hdr-ink:#253238;--tab-on:#e0674a;--floor:#f6dcc4;--floor2:#f1d4ba;--paint:#9fd8c6;--court-line:#fff;--none:#fff;--font:Nunito,Heebo,sans-serif;--font-h:Nunito,Heebo,sans-serif}
+
