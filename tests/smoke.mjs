@@ -59,6 +59,18 @@ try {
     await page.locator('#tstop').click();
     await page.locator('#tbar').waitFor({ state: 'hidden' });
   });
+  await step('timer Skip moves on without ticking the exercise', async () => {
+    const ticked = () => page.locator('#prog [data-ex]:checked').count();
+    const before = await ticked();
+    await page.locator('#prog [data-timer]').first().click();
+    assert.equal(await page.locator('#tword').textContent(), 'Get ready');
+    await page.locator('#tbskip').click();
+    assert.equal(await page.locator('#tword').textContent(), 'Work');
+    for (let i = 0; i < 300 && await page.locator('#tword').textContent() !== 'Done'; i++) await page.locator('#tbskip').click();
+    assert.equal(await page.locator('#tword').textContent(), 'Done');
+    await page.locator('#tstop').click();
+    assert.equal(await ticked(), before);
+  });
   await step('build a workout', async () => {
     await go('#build');
     for (let i = 0; i < 10 && !(await page.evaluate(() => location.hash)).startsWith('#w-'); i++) {

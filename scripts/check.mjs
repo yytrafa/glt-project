@@ -4,7 +4,6 @@ import { join } from 'node:path';
 import { Script } from 'node:vm';
 import { ROOT, buildPage } from './build.mjs';
 
-const KNOWN_DUPLICATE_IDS = ['tskip']; // docs/known-issues.md #1. Remove when fixed.
 const errors = [];
 const { html, files } = buildPage();
 
@@ -21,8 +20,7 @@ scripts.forEach((code, i) => {
 
 const markup = html.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, '');
 const ids = [...markup.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
-for (const id of new Set(ids.filter((x, i) => ids.indexOf(x) !== i)))
-  if (!KNOWN_DUPLICATE_IDS.includes(id)) errors.push(`id="${id}" is used twice`);
+for (const id of new Set(ids.filter((x, i) => ids.indexOf(x) !== i))) errors.push(`id="${id}" is used twice`);
 
 if (/@include /.test(html)) errors.push('an @include line was not replaced');
 if (html.includes('\uFFFD')) errors.push('broken character (U+FFFD): a file is not saved as UTF-8');
