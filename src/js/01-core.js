@@ -22,7 +22,10 @@ const ZONES=[
 ];
 const TYPE={'3':'Three-pointer','m':'Midrange','p':'In the paint','f':'Free throw'};
 const PRE=/^[A-Za-z0-9_-]{2,20}$/;
-let player='Rafa11';try{const x=localStorage.getItem('player-v1');if(x&&PRE.test(x))player=x}catch(e){}
+// a new visitor gets a random guest name of their own; data from before usernames existed still opens as Rafa11
+const isGuest=n=>/^guest-[a-z0-9]{8}$/.test(n);
+let player='guest-'+Array.from({length:8},()=>Math.floor(Math.random()*36).toString(36)).join('');
+try{const x=localStorage.getItem('player-v1');if(x&&PRE.test(x))player=x;else if(['shot-tracker-v1','workout-log-v1','custom-workout-v1'].some(k=>localStorage.getItem(k)))player='Rafa11'}catch(e){}
 // data saved before usernames existed belongs to Rafa11: merged in (never overwritten), day by day
 const tot=v=>{let a=0;for(const k in (v&&v.shots)||{})a+=(+v.shots[k].a||0);return a};
 function mergeDay(a,b){const sh={...((a&&a.shots)||{})};for(const id in (b&&b.shots)||{}){const x=b.shots[id];if(!sh[id]||(+x.a||0)>(+sh[id].a||0))sh[id]=x}return{shots:sh}}

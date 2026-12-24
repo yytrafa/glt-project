@@ -14,7 +14,7 @@ async function gateStart(){
  $('gcont').disabled=false;$('gcontt').textContent='Continue as '+(gUser.email||gUser.name||'you');
  $('gnote').textContent=gUser.name&&gUser.email?'Signed in as '+gUser.name:'';
 }
-$('gcont').addEventListener('click',()=>{$('gstep1').hidden=true;$('gstep2').hidden=false;$('gmail').textContent=gUser.email||gUser.name||'your account';$('gname').value=player||'';$('gname').focus()});
+$('gcont').addEventListener('click',()=>{$('gstep1').hidden=true;$('gstep2').hidden=false;$('gmail').textContent=gUser.email||gUser.name||'your account';$('gname').value=isGuest(player)?'':player;$('gname').focus()});
 $('glocal').addEventListener('click',()=>{try{localStorage.setItem(GK,JSON.stringify({uid:null,name:player}))}catch(e){}gateDone()});
 $('gform').addEventListener('submit',async e=>{e.preventDefault();const n=$('gname').value.trim();
  if(!PRE.test(n)){$('gerr').textContent='Use 2 to 20 letters, numbers, - or _';return}

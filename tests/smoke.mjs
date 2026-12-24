@@ -87,6 +87,27 @@ try {
     assert.equal(await page.locator('html').getAttribute('data-skin'), 'arena');
     await page.screenshot({ path: join(shots, 'settings.png') });
   });
+  await step('new visitors get their own name, known players keep theirs', async () => {
+    const nameWith = async stored => {
+      const ctx = await browser.newContext();
+      const p = await ctx.newPage();
+      await p.route('**/*', r => r.request().url() === 'http://glt.test/'
+        ? r.fulfill({ contentType: 'text/html; charset=utf-8', body: buildPage().html })
+        : r.abort());
+      await p.addInitScript(s => { if (!localStorage.getItem('seeded')) { localStorage.setItem('seeded', '1'); for (const k in s) localStorage.setItem(k, s[k]); } }, stored);
+      await p.goto('http://glt.test/');
+      const first = await p.locator('#pname').textContent();
+      await p.reload();
+      assert.equal(await p.locator('#pname').textContent(), first, 'name changed on reload');
+      await ctx.close();
+      return first;
+    };
+    const a = await nameWith({}), b = await nameWith({});
+    assert.match(a, /^guest-[a-z0-9]{8}$/);
+    assert.notEqual(a, b);
+    assert.equal(await nameWith({ 'player-v1': 'Rafa11' }), 'Rafa11');
+    assert.equal(await nameWith({ 'shot-tracker-v1': '{}' }), 'Rafa11');
+  });
   await step('no sideways scrolling, no page errors', async () => {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'page is wider than the screen');
     assert.deepEqual(errors, []);
