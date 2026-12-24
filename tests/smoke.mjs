@@ -28,6 +28,11 @@ try {
     assert.equal(await page.locator('#spct').textContent(), '50%');
     assert.equal(await page.locator('#sfrac').textContent(), '1 of 2');
   });
+  await step('without Claude, says shots stay in this browser', async () => {
+    const note = await page.locator('#cloudnote').textContent();
+    assert.match(note, /only in this browser/);
+    assert.doesNotMatch(note, /Claude/);
+  });
   await step('undo', async () => {
     await page.locator('#undo').click();
     assert.equal(await page.locator('#sfrac').textContent(), '1 of 1');

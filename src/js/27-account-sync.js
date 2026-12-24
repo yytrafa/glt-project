@@ -5,11 +5,11 @@ function remember(n){const l=known().filter(x=>x!==n);l.unshift(n);try{localStor
 function showPlayer(){$('pname').textContent=player;$('plist').innerHTML=known().filter(x=>x!==player).map(x=>`<button type="button" data-p="${esc(x)}">${esc(x)}</button>`).join('')}
 function cloudNote(k){const e=$('cloudnote');if(!e)return;if(!k){e.hidden=true;return}
  e.hidden=false;e.className='cloudnote '+k;
- e.textContent=k==='load'?'Loading your shots from your account…':'Not connected to your account, so only the shots saved on this phone are shown. Open the app in Claude while signed in to see all your sessions.'}
+ e.textContent=k==='load'?'Loading your shots from your account…':k==='device'?'Your shots are saved only in this browser, on this device. Clearing the browser data deletes them.':'Not connected to your account, so only the shots saved on this phone are shown. Open the app in Claude while signed in to see all your sessions.'}
 async function connect(){
  unsubs.forEach(f=>{try{f&&f()}catch(e){}});unsubs=[];col=null;wcol=null;synced=false;wsynced=false;dirty.clear();wdirty.clear();
  const me=player;
- const local=()=>{if(me===player){setSync('Saved on this device only');cloudNote(window.claude?.use?'off':'off')}};
+ const local=()=>{if(me===player){setSync('Saved on this device only');cloudNote(window.claude?.use?'off':'device')}};
  cloudNote('load');
  const to=setTimeout(local,10000);
  try{
