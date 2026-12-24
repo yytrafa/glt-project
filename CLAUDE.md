@@ -11,6 +11,7 @@ Two people work on this repo, each with their own Claude Code. Talk to them in H
 - `npm run dev`: preview at http://localhost:5173, rebuilt on every refresh. No account there, so data stays in that browser.
 - `npm run check`: fast checks, no browser.
 - `npm test`: checks plus a real-browser run of the main features; screenshots go to `test-results/`.
+- `npm run site`: writes `dist/site/`, the standalone website (same page plus the icon and manifest from `site/`).
 - `npm run build`: writes `dist/index.html`. Never edit `dist/`; it is not in git.
 
 ## Working together
@@ -25,6 +26,8 @@ Do the git steps yourself; don't make the users type git commands.
 6. On a merge conflict, keep both people's intent. If they contradict, ask.
 
 Only Rafael's account can publish (`/publish`), always from an up-to-date `main`. Don't edit the live artifact any other way, or the repo and the app drift apart.
+
+The standalone website, https://yytrafa.github.io/glt-project/, is separate from the artifact: `.github/workflows/pages.yml` publishes it on every merge to `main`. `window.claude` doesn't exist there, so there is no sign-in and data stays in that browser.
 
 ## Code map
 
