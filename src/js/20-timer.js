@@ -95,7 +95,7 @@ $('tpause').addEventListener('click',()=>{if(!T)return;
  if(T.paused){T.paused=false;T.end=performance.now()+T.left*1000;$('tpause').textContent='Pause'}
  else{T.paused=true;T.left=(T.end-performance.now())/1000;$('tpause').textContent='Resume'}});
 // Skip moves on without ticking the exercise off
-$('tskip').addEventListener('click',()=>{if(!T||T.done)return;T.steps[T.i].last=false;nextStep()});
+$('tbskip').addEventListener('click',()=>{if(!T||T.done)return;T.steps[T.i].last=false;nextStep()});
 $('tstop').addEventListener('click',stopTimer);
 $('prog').addEventListener('click',e=>{const b=e.target.closest('[data-timer]');if(!b)return;e.preventDefault();e.stopPropagation();startTimer(b.dataset.timer)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)frame()});
