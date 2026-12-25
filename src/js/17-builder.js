@@ -139,7 +139,7 @@ function buildWorkout(a){
   intro:b.intro,groups:b.groups,shots:b.shots,ask:a};
 setCustom(p);
  p.updated=Date.now();try{localStorage.setItem(CWK(),JSON.stringify(p))}catch(e){}
- if(db&&col)db.doc('players/'+player+'/meta/custom').set({p:JSON.stringify(p),updated:p.updated}).catch(()=>{});
+ if(db&&col)db.doc(cloudPath()+'/meta/custom').set({p:JSON.stringify(p),updated:p.updated}).catch(()=>{});
  const td=wlog[today()];if(td&&td.custom){delete td.custom;if(!Object.keys(td).length)delete wlog[today()];wpersist(today())}
  return p}
 

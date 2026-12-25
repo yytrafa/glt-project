@@ -21,7 +21,7 @@ function persist(d){
   finally{dirty.delete(d)}
  },700);
 }
-function setSync(t){$('sync').textContent=t+' · '+player}
+function setSync(t){$('sync').textContent=t+' · '+who()}
 
 /* ---------- events ---------- */
 $('spots').addEventListener('click',e=>{const g=e.target.closest('.spot');if(!g)return;sel=g.dataset.id;render();if(innerWidth<=820)$('sname').scrollIntoView({behavior:'smooth',block:'start'})});

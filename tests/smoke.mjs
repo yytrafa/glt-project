@@ -1,6 +1,6 @@
 // Opens the built page on a phone-size screen and uses the main features.
 import assert from 'node:assert/strict';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { ROOT, buildPage } from '../scripts/build.mjs';
@@ -11,9 +11,14 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PAT
 const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
-await page.route('**/*', r => r.request().url() === 'http://glt.test/'
-  ? r.fulfill({ contentType: 'text/html; charset=utf-8', body: buildPage().html })
-  : r.abort());
+const html = buildPage().html.replace(/apiKey:'[^']*'/, "apiKey:'test'"), fake = readFileSync(join(ROOT, 'tests/fake-firebase.js'), 'utf8');
+const serve = p => p.route('**/*', r => {
+  const url = r.request().url();
+  if (url === 'http://glt.test/') return r.fulfill({ contentType: 'text/html; charset=utf-8', body: html });
+  if (url.startsWith('https://www.gstatic.com/firebasejs/')) return r.fulfill({ contentType: 'text/javascript', body: fake });
+  return r.abort();
+});
+await serve(page);
 const go = async hash => { await page.evaluate(h => { location.hash = h; }, hash); await page.waitForTimeout(150); };
 
 async function step(name, fn) { await fn(); console.log('ok  ' + name); }
@@ -21,6 +26,14 @@ try {
   await page.addInitScript(() => localStorage.setItem('tour-v1', '1'));
   await page.goto('http://glt.test/');
 
+  await step('join as a guest, asked only once', async () => {
+    await page.locator('#gmailbox').waitFor();
+    await page.screenshot({ path: join(shots, 'sign-in.png') });
+    await page.locator('#gguest').click();
+    await page.reload();
+    await page.waitForTimeout(200);
+    assert.ok(await page.locator('#gate').isHidden());
+  });
   await step('log a make and a miss', async () => {
     await page.locator('.spot[data-id="ft"]').click();
     await page.locator('#hit').click();
@@ -96,9 +109,7 @@ try {
     const nameWith = async stored => {
       const ctx = await browser.newContext();
       const p = await ctx.newPage();
-      await p.route('**/*', r => r.request().url() === 'http://glt.test/'
-        ? r.fulfill({ contentType: 'text/html; charset=utf-8', body: buildPage().html })
-        : r.abort());
+      await serve(p);
       await p.addInitScript(s => { if (!localStorage.getItem('seeded')) { localStorage.setItem('seeded', '1'); for (const k in s) localStorage.setItem(k, s[k]); } }, stored);
       await p.goto('http://glt.test/');
       const first = await p.locator('#pname').textContent();
@@ -112,6 +123,62 @@ try {
     assert.notEqual(a, b);
     assert.equal(await nameWith({ 'player-v1': 'Rafa11' }), 'Rafa11');
     assert.equal(await nameWith({ 'shot-tracker-v1': '{}' }), 'Rafa11');
+  });
+  await step('email account: sign up, bring guest shots, sign out, log in', async () => {
+    const sfrac = async () => { await go('#shots'); await page.locator('.spot[data-id="ft"]').click(); return page.locator('#sfrac').textContent(); };
+    const said = text => page.waitForFunction(t => document.querySelector('#gemsg').textContent.includes(t), text);
+    const synced = () => page.waitForFunction(() => document.querySelector('#sync').textContent.startsWith('Saved to your account'));
+    await go('#settings');
+    await page.locator('#asignin').click();
+    await page.locator('#gnick').fill('<b>Dana</b>');
+    await page.locator('#gemail').fill('dana@example.com');
+    await page.locator('#gpass').fill('123');
+    await page.locator('#gsubmit').click();
+    await said('at least 6');
+    await page.locator('#gpass').fill('123456');
+    await page.locator('#gsubmit').click();
+    await page.locator('#gcarry').click();
+    await synced();
+    assert.equal(await page.locator('#pname').textContent(), '<b>Dana</b>');
+    assert.equal(await sfrac(), '6 of 11');
+    await page.reload();
+    await synced();
+    await go('#settings');
+    await page.screenshot({ path: join(shots, 'account.png') });
+    await page.locator('#asignout').click();
+    await page.locator('#gguest').click();
+    assert.match(await page.locator('#pname').textContent(), /^guest-/);
+    assert.notEqual(await sfrac(), '6 of 11', 'account shots still on screen after signing out');
+    await go('#settings');
+    await page.locator('#asignin').click();
+    await page.locator('[data-gmode="login"]').click();
+    await page.locator('#gemail').fill('dana@example.com');
+    await page.locator('#gpass').fill('wrong-one');
+    await page.locator('#gsubmit').click();
+    await said('Wrong email or password');
+    await page.locator('#gpass').fill('123456');
+    await page.locator('#gsubmit').click();
+    await synced();
+    assert.equal(await sfrac(), '6 of 11');
+  });
+  await step('inside Claude: Claude sign-in or guest, no email form', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const p = await ctx.newPage();
+    p.on('pageerror', e => errors.push(e.message));
+    await serve(p);
+    await p.addInitScript(() => {
+      localStorage.setItem('tour-v1', '1');
+      window.claude = { use: async k => k === 'user' ? { id: async () => 'u1', profiles: async () => ({ u1: { name: 'Dana', email: 'dana@example.com' } }) } : null };
+    });
+    await p.goto('http://glt.test/');
+    await p.locator('#gcont:enabled').waitFor();
+    assert.ok(await p.locator('#gmailbox').isHidden());
+    await p.screenshot({ path: join(shots, 'sign-in-claude.png') });
+    await p.locator('#gguest').click();
+    await p.evaluate(() => { location.hash = '#settings'; });
+    await p.locator('#asignin').click();
+    await p.locator('#gcont:enabled').waitFor();
+    await ctx.close();
   });
   await step('no sideways scrolling, no page errors', async () => {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'page is wider than the screen');

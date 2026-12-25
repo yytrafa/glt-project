@@ -1,0 +1,10 @@
+rules_version = '2';
+// Paste into Firebase console > Firestore Database > Rules, and Publish. Nothing in this repo deploys it.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // each player reads and writes only their own data; everything else is closed
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}

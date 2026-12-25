@@ -1,9 +1,9 @@
 /* ---------- streak of makes ---------- */
 let STK={cur:0,cs:0,csId:null,best:0,bestSpot:null,bestDate:null,spots:{},told:0};
-const STKK=()=>'streaks-v1:'+player;
+const STKK=()=>'streaks-v1:'+pkey();
 function stkLoad(){STK={cur:0,cs:0,csId:null,best:0,bestSpot:null,bestDate:null,spots:{},told:0};try{Object.assign(STK,JSON.parse(localStorage.getItem(STKK())||'{}'))}catch(e){}}
 let stkT;function stkSave(){try{localStorage.setItem(STKK(),JSON.stringify(STK))}catch(e){}
- clearTimeout(stkT);stkT=setTimeout(()=>{try{if(db&&col)db.doc('players/'+player+'/meta/streaks').set({best:STK.best,bestSpot:STK.bestSpot,bestDate:STK.bestDate,spots:STK.spots,updated:Date.now()}).catch(()=>{})}catch(e){}},800)}
+ clearTimeout(stkT);stkT=setTimeout(()=>{try{if(db&&col)db.doc(cloudPath()+'/meta/streaks').set({best:STK.best,bestSpot:STK.bestSpot,bestDate:STK.bestDate,spots:STK.spots,updated:Date.now()}).catch(()=>{})}catch(e){}},800)}
 function stkMerge(v){if(!v)return;let ch=false;
  if((+v.best||0)>STK.best){STK.best=+v.best;STK.bestSpot=v.bestSpot||null;STK.bestDate=v.bestDate||null;ch=true}
  for(const id in v.spots||{})if((+v.spots[id]||0)>(STK.spots[id]||0)){STK.spots[id]=+v.spots[id];ch=true}

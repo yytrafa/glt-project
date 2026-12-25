@@ -6,14 +6,14 @@ const allIds=p=>p.groups.flatMap((g,gi)=>g.ex.map((e,i)=>exId(p.id,gi,i)));
 const pick=(v)=>Array.isArray(v)?v[lvl]:v;
 
 try{const old=localStorage.getItem('custom-workout-v1');if(old&&!localStorage.getItem('custom-workout-v1:Rafa11'))localStorage.setItem('custom-workout-v1:Rafa11',old);localStorage.removeItem('custom-workout-v1')}catch(e){}
-const CWK=()=>'custom-workout-v1:'+player;
+const CWK=()=>'custom-workout-v1:'+pkey();
 function setCustom(c){const i=PROGRAMS.findIndex(x=>x.id==='custom');if(i>=0)PROGRAMS.splice(i,1);if(c&&Array.isArray(c.groups)&&c.groups.length)PROGRAMS.push({...c,id:'custom'})}
 function loadCustom(){let c=null;try{c=JSON.parse(localStorage.getItem(CWK())||'null')}catch(e){}setCustom(c)}
 loadCustom();stkLoad();
 function wclean(o){const out={};for(const [d,v] of Object.entries(o||{})){if(!/^\d{4}-\d\d-\d\d$/.test(d)||!v||typeof v!=='object')continue;const day={};
  for(const p of PROGRAMS){const ids=new Set(allIds(p));const got=Array.isArray(v[p.id])?v[p.id].filter(x=>ids.has(x)):[];if(got.length)day[p.id]=[...new Set(got)]}
  if(Object.keys(day).length)out[d]=day}return out}
-const LSWK=()=>LSW+':'+player;
+const LSWK=()=>LSW+':'+pkey();
 function wloadLocal(){wlog={};try{wlog=wclean(JSON.parse(localStorage.getItem(LSWK())||'{}'))}catch(e){}}
 wloadLocal();
 function wsaveLocal(){try{localStorage.setItem(LSWK(),JSON.stringify(wlog))}catch(e){}}

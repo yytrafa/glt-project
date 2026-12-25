@@ -78,7 +78,7 @@ function drawBadges(){const st=bstate(),n=st.filter(x=>x.on).length;
  <h2 class="bsec">${earned.length?'Next up':'Your first badges'}</h2><div class="bgridx">${next.map(card).join('')}</div>`}
 let bTimer;
 function checkBadges(){try{
- const key='badges-seen-v1:'+player,on=bstate().filter(x=>x.on).map(x=>x.b.id);
+ const key='badges-seen-v1:'+pkey(),on=bstate().filter(x=>x.on).map(x=>x.b.id);
  let seen=null;try{seen=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}
  if(!seen){try{localStorage.setItem(key,JSON.stringify(on))}catch(e){};if(on.length)btoast(null,on.length);return}
  const fresh=on.filter(id=>!seen.includes(id));if(!fresh.length)return;
