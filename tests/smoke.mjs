@@ -106,6 +106,16 @@ try {
     assert.equal(await page.locator('html').getAttribute('data-skin'), 'arena');
     await page.screenshot({ path: join(shots, 'settings.png') });
   });
+  await step('every screen opens at the top', async () => {
+    const top = () => page.evaluate(() => Math.round(scrollY));
+    for (const [from, to] of [['#settings', '#badges'], ['#workouts', '#shots'], ['#badges', '#settings']]) {
+      await go(from);
+      await page.evaluate(() => scrollTo(0, 500));
+      assert.ok(await top() > 0, `${from} did not scroll`);
+      await go(to);
+      assert.equal(await top(), 0, `${to} opened scrolled down`);
+    }
+  });
   await step('new visitors get their own name, known players keep theirs', async () => {
     const nameWith = async stored => {
       const ctx = await browser.newContext();

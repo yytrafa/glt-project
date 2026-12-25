@@ -14,7 +14,7 @@ function route(){
  $('backlink').textContent=cu?'← Build another workout':'← All workouts';
  $('wfoot').hidden=h==='#build';
  if(sts)drawSettings();else if(bdg)drawBadges();else if(w)wrender();else drawTrend();
- if(route.last!==h){route.last=h;if(w)scrollTo(0,0)}
+ if(route.last!==h){const moved=route.last!==undefined;route.last=h;if(w||moved)scrollTo(0,0)}
 }
 addEventListener('hashchange',route);
 
