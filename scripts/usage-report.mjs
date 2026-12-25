@@ -10,7 +10,7 @@ do {
   if (out.error) { console.error(`Cannot read the counts: ${out.error.status} ${out.error.message}`); process.exit(1); }
   for (const d of out.documents || []) {
     const n = k => Number(d.fields?.[k]?.integerValue || 0);
-    rows.push({ day: d.name.split('/').pop(), open: n('open'), guest: n('guest'), email: n('email'), newguest: n('newguest'), signup: n('signup') });
+    rows.push({ day: d.name.split('/').pop(), open: n('open'), guest: n('guest'), email: n('email'), newguest: n('newguest'), signup: n('signup'), minutes: Math.round(n('seconds') / 6) / 10, 'min per device': n('open') ? Math.round(n('seconds') / 6 / n('open')) / 10 : 0 });
   }
   token = out.nextPageToken || '';
 } while (token);
