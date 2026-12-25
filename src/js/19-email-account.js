@@ -46,7 +46,7 @@ $('geform').addEventListener('submit',e=>{e.preventDefault();
  gwork(async()=>{
   await fbLoad();const a=firebase.auth();
   const {user}=isNew?await a.createUserWithEmailAndPassword(mail,pass):await a.signInWithEmailAndPassword(mail,pass);
-  if(isNew)await user.updateProfile({displayName:nick}).catch(()=>{});
+  if(isNew){usageCount('signup');await user.updateProfile({displayName:nick}).catch(()=>{})}
   gsay('');$('gpass').value='';
   gnext={uid:user.uid,name:isNew?nick:user.displayName||mail.split('@')[0].slice(0,20),email:user.email||mail};
   if(guestHasData()){$('gstep1').hidden=true;$('gstep3').hidden=false}else enterAccount(false);

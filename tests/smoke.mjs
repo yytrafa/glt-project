@@ -180,6 +180,35 @@ try {
     await p.locator('#gcont:enabled').waitFor();
     await ctx.close();
   });
+  await step('website counts opens anonymously, once a day per device', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const p = await ctx.newPage(), sent = [];
+    p.on('pageerror', e => errors.push(e.message));
+    await serve(p);
+    await p.route('https://yytrafa.github.io/glt-project/', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: html }));
+    await p.route('https://firestore.googleapis.com/**', r => {
+      const { update, updateTransforms } = r.request().postDataJSON().writes[0];
+      assert.match(update.name, /\/stats\/\d{4}-\d\d-\d\d$/);
+      assert.deepEqual(update.fields, {});
+      sent.push(...updateTransforms.map(t => t.fieldPath));
+      return r.fulfill({ json: {} });
+    });
+    await p.addInitScript(() => localStorage.setItem('tour-v1', '1'));
+    const settle = () => p.waitForTimeout(400);
+    await p.goto('https://yytrafa.github.io/glt-project/'); await settle();
+    assert.deepEqual(sent, ['open']);
+    await p.locator('#gguest').click(); await settle();
+    assert.deepEqual(sent, ['open', 'guest', 'newguest']);
+    await p.reload(); await settle();
+    assert.equal(sent.length, 3, 'counted twice on the same day');
+    await p.evaluate(() => { location.hash = '#settings'; });
+    await p.locator('#asignin').click();
+    await p.locator('#gnick').fill('Dana'); await p.locator('#gemail').fill('dana@example.com'); await p.locator('#gpass').fill('123456');
+    await p.locator('#gsubmit').click();
+    await p.waitForFunction(() => document.querySelector('#gate').hidden); await settle();
+    assert.deepEqual(sent, ['open', 'guest', 'newguest', 'signup', 'email']);
+    await ctx.close();
+  });
   await step('no sideways scrolling, no page errors', async () => {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'page is wider than the screen');
     assert.deepEqual(errors, []);
