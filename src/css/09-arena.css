@@ -232,6 +232,27 @@ body.gated{overflow:hidden}
 :root[data-skin=minimal] .glink{color:var(--ink)}
 :root[data-skin=minimal] .gnote.err{color:#d92d20}
 
+/* email sign-in */
+.gate{overflow-y:auto}
+.gtabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:rgba(127,127,127,.18);margin-bottom:16px}
+.gtabs button{min-height:44px;border:0;border-radius:11px;background:none;color:inherit;font:600 16px var(--font);cursor:pointer}
+.gtabs button[aria-pressed=true]{background:#f4efe6;color:#0d1a36}
+.geform{display:grid;gap:12px;text-align:left}
+.geform label{display:grid;gap:5px;font:600 14px var(--font)}
+.geform input{width:100%;box-sizing:border-box;font:500 17px var(--font);padding:12px 14px;border-radius:12px;border:2px solid #263a68;background:#0a1430;color:#f4efe6}
+.geform input:focus{outline:none;border-color:#ffb020}
+.geform .gnote{margin:0;min-height:0}.geform .gnote:empty{display:none}
+.geform .glink{margin:-4px auto 0}
+.gmain{background:#ffb020}
+.gguest{margin-top:14px;min-height:52px;background:transparent;color:inherit;border:2px solid rgba(127,127,127,.45)}
+.gate:has(#gmailbox:not([hidden])) .glogo .logo{width:60px;height:60px;border-radius:15px;margin-bottom:12px}
+.gate:has(#gmailbox:not([hidden])) .gsub{margin-bottom:16px}
+:root[data-skin=minimal] .gtabs button[aria-pressed=true]{background:#111;color:#fff}
+:root[data-skin=minimal] .geform input{background:var(--bg);color:var(--ink);border-color:var(--line)}
+:root[data-skin=minimal] .geform input:focus{border-color:#111}
+:root[data-skin=minimal] .gmain{background:#111;color:#fff;border:0}
+:root[data-skin=minimal] .gguest{background:transparent;border:1.5px solid var(--line);box-shadow:none}
+
 /* compact voice box: words hidden, only Make / Miss shows */
 #vclear,#vhint,#todayline{display:none!important}
 .vkbrow{position:relative;max-width:300px}

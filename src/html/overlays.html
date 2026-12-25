@@ -15,12 +15,29 @@
   <div class="glogo" id="glogo"></div>
   <div id="gstep1">
    <h2 id="gtitle">Sign in to GLT</h2>
-   <p class="gsub">Sign in with Gmail. You only do this once on each device.</p>
-   <div class="gchoices">
+   <p class="gsub" id="gsub">Sign in with Gmail. You only do this once on each device.</p>
+   <div id="gmailbox" hidden>
+    <div class="gtabs"><button type="button" data-gmode="new" aria-pressed="true">Create account</button><button type="button" data-gmode="login" aria-pressed="false">Log in</button></div>
+    <form id="geform" class="geform" novalidate>
+     <label id="gnickrow">Player name<input id="gnick" maxlength="20" autocomplete="nickname" spellcheck="false"></label>
+     <label>Email<input id="gemail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false"></label>
+     <label>Password<input id="gpass" type="password" autocomplete="new-password"></label>
+     <p class="gnote" id="gemsg" role="status"></p>
+     <button class="gbtn gmain" type="submit" id="gsubmit">Create account</button>
+     <button type="button" class="glink" id="gforgot" hidden>Forgot your password?</button>
+    </form>
+   </div>
+   <div class="gchoices" id="gclaude">
     <button id="gcont" class="gbtn gchoice" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z" fill="#4285F4" stroke="none"/><path d="M12 22c2.7 0 5-.9 6.6-2.5l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z" fill="#34A853" stroke="none"/><path d="M6.4 13.9a6 6 0 0 1 0-3.8V7.5H3.1a10 10 0 0 0 0 9z" fill="#FBBC05" stroke="none"/><path d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.5l3.3 2.6C7.2 7.8 9.4 6 12 6z" fill="#EA4335" stroke="none"/></svg><span class="gct"><b>Continue with Gmail</b><small id="gcontt">Checking your account…</small></span></button>
    </div>
    <p class="gnote" id="gnote"></p>
-   <button id="glocal" class="glink" hidden>Continue on this device only</button>
+   <button id="gguest" class="gbtn gguest" type="button" hidden>Join as a guest</button>
+   <p class="gnote" id="gguestnote" hidden>Guest progress is saved only on this device. You can create an account later in Settings.</p>
+  </div>
+  <div id="gstep3" hidden>
+   <h2>Bring your progress?</h2>
+   <p class="gsub">There are shots or workouts saved on this device. Add them to your account if they are yours.</p>
+   <div class="gchoices"><button class="gbtn gmain" type="button" id="gcarry">Add to my account</button><button class="gbtn" type="button" id="gnocarry">No, leave them out</button></div>
   </div>
   <div id="gstep2" hidden>
    <h2>Create your username</h2>

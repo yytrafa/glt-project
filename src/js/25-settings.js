@@ -4,8 +4,8 @@ function drawSettings(){
  const cur=document.documentElement.getAttribute('data-skin')||'minimal';
  const opt=(k,v,l,on)=>`<button data-set="${k}" data-v="${v}" aria-pressed="${on}">${l}</button>`;
  $('setbox').innerHTML=`
- <section class="sset"><h2>How to use the app</h2><p>A few quick pages that show the basics.</p><button class="sguide" id="sguide">Show the guide</button></section> <section class="sset"><h2>Username</h2><p>Your shots and workouts are saved under this name. Switch names to see someone else's progress.</p>
-  <form class="urow" id="uform"><input id="uin" value="${esc(player)}" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Username"><button type="submit">Save</button></form><div class="uerr" id="uerr"></div></section>
+ <section class="sset"><h2>How to use the app</h2><p>A few quick pages that show the basics.</p><button class="sguide" id="sguide">Show the guide</button></section> ${accountBox()}${acct?'':`<section class="sset"><h2>Username</h2><p>Your shots and workouts are saved under this name. Switch names to see someone else's progress.</p>
+  <form class="urow" id="uform"><input id="uin" value="${esc(player)}" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Username"><button type="submit">Save</button></form><div class="uerr" id="uerr"></div></section>`}
  <section class="sset"><h2>Design</h2><p>The colors of the whole app.</p><div class="sopts">${SKINS.map(([k,l])=>`<button data-skin-set="${k}" aria-pressed="${cur===k}"><span class="sw" data-sw="${k}"></span>${l}</button>`).join('')}</div></section>
  <section class="sset"><h2>Sound</h2><p>The bell at the end of every countdown and the ticks in the last seconds.</p><div class="sopts">${opt('sound',1,'On',SET.sound)}${opt('sound',0,'Off',!SET.sound)}</div></section>
  <section class="sset"><h2>Voice counting</h2><p>The language you speak when you count makes by voice.</p><div class="sopts"><button data-vlang="en-US" aria-pressed="${SET.vlang!=='he-IL'}">English: in / out</button><button data-vlang="he-IL" aria-pressed="${SET.vlang==='he-IL'}">עברית: נכנס / החטאתי</button></div></section>
@@ -18,7 +18,8 @@ function drawSettings(){
  for(const [k] of SKINS){root.setAttribute('data-skin',k);const cs=getComputedStyle(root);const c=['--hdr','--accent','--floor'].map(v=>cs.getPropertyValue(v).trim());$('setbox').querySelector(`[data-sw="${k}"]`).innerHTML=c.map(x=>`<i style="background:${x}"></i>`).join('')}
  root.setAttribute('data-skin',keep);
  $('sguide').addEventListener('click',tourShow);
- $('uform').addEventListener('submit',e=>{e.preventDefault();const n=$('uin').value.trim();if(!PRE.test(n)){$('uerr').textContent='Use 2 to 20 letters, numbers, - or _';return}
+ accountEvents();
+ if(!acct)$('uform').addEventListener('submit',e=>{e.preventDefault();const n=$('uin').value.trim();if(!PRE.test(n)){$('uerr').textContent='Use 2 to 20 letters, numbers, - or _';return}
   if(n===player){$('uerr').className='umsg';$('uerr').textContent='That is already your username.';return}
   (async()=>{const g=gGet();
    try{if(g&&g.uid&&window.claude){const d=await claude.use('db');if(d){const ref=d.doc('players/'+n+'/meta/owner');const sn=await ref.get();

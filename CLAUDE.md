@@ -8,7 +8,7 @@ Two people work on this repo, each with their own Claude Code. Talk to them in H
 
 ## Commands
 
-- `npm run dev`: preview at http://localhost:5173, rebuilt on every refresh. No account there, so data stays in that browser.
+- `npm run dev`: preview at http://localhost:5173, rebuilt on every refresh. Once `FBCONF.apiKey` is set, sign-in there uses the real Firebase project.
 - `npm run check`: fast checks, no browser.
 - `npm test`: checks plus a real-browser run of the main features; screenshots go to `test-results/`.
 - `npm run site`: writes `dist/site/`, the standalone website (same page plus the icon and manifest from `site/`).
@@ -27,7 +27,7 @@ Do the git steps yourself; don't make the users type git commands.
 
 Only Rafael's account can publish (`/publish`), always from an up-to-date `main`. Don't edit the live artifact any other way, or the repo and the app drift apart.
 
-The standalone website, https://yytrafa.github.io/glt-project/, is separate from the artifact: `.github/workflows/pages.yml` publishes it on every merge to `main`. `window.claude` doesn't exist there, so there is no sign-in and data stays in that browser.
+The standalone website, https://yytrafa.github.io/glt-project/, is separate from the artifact: `.github/workflows/pages.yml` publishes it on every merge to `main`. `window.claude` doesn't exist there; players sign in with email through Firebase (project `glt-app-68c4f`), or join as a guest and stay on their device. Rules are in `firestore.rules`; publishing them is a manual step in the Firebase console.
 
 ## Code map
 
@@ -44,7 +44,8 @@ The standalone website, https://yytrafa.github.io/glt-project/, is separate from
 | Voice counting | `js/07-voice.js` |
 | Exercise animations | `js/12-*` to `js/14-*` |
 | Badges, tour, settings | `js/21-*`, `js/24-*`, `js/25-*` |
-| Sign-in, saving to the account | `js/22-sign-in.js`, `js/27-account-sync.js` |
+| Sign-in inside Claude, saving to the account | `js/22-sign-in.js`, `js/27-account-sync.js` |
+| Email accounts on the website, guest to account | `js/19-email-account.js`, `firestore.rules` |
 | Designs (skins) | `css/01-base-themes.css`; Arena in `css/09-arena.css` |
 
 ## Rules that are easy to break
@@ -52,10 +53,10 @@ The standalone website, https://yytrafa.github.io/glt-project/, is separate from
 - All files in `js/` except `00` share one `{ }` scope: no `import`/`export`, and a name can be declared only once across them. Order matters for code that runs while loading.
 - Exercise ids are positions: `program.group.index` (`exId`). Saved history, `HOMEX` and badges use them. Add exercises at the end of a group; inserting or reordering shifts everyone's saved ticks.
 - Don't rename program ids, spot ids, `localStorage` keys or database paths without a migration.
-- User data lives in the artifact database under `players/<username>/`. Never put user data in the repo and never delete it.
+- User data lives in the artifact database under `players/<username>/`; email accounts on the website live in Firestore under `users/<uid>/`. Never put user data in the repo and never delete it.
 - The page must work when `claude.use(...)` returns `null`: it then saves on the device.
 - Escape user text with `esc()` before it goes into `innerHTML`.
 - Check new UI in Minimal (the default design) and in one dark design, at 390 px width.
-- Scripts can load only from public CDNs, and the page cannot call other servers.
+- Scripts can load only from public CDNs, and inside Claude the page cannot call other servers, so Firebase works only on the website.
 
 Open problems: `docs/known-issues.md`.

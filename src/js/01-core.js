@@ -26,6 +26,11 @@ const PRE=/^[A-Za-z0-9_-]{2,20}$/;
 const isGuest=n=>/^guest-[a-z0-9]{8}$/.test(n);
 let player='guest-'+Array.from({length:8},()=>Math.floor(Math.random()*36).toString(36)).join('');
 try{const x=localStorage.getItem('player-v1');if(x&&PRE.test(x))player=x;else if(['shot-tracker-v1','workout-log-v1','custom-workout-v1'].some(k=>localStorage.getItem(k)))player='Rafa11'}catch(e){}
+// signed in with email (standalone website): {uid,name,email}. Read here so the account's own data is on screen at once
+let acct=null;try{const g=JSON.parse(localStorage.getItem('gate-v1')||'null');if(g&&typeof g.fb==='string'&&g.fb)acct={uid:g.fb,name:String(g.name||'Player'),email:String(g.email||'')}}catch(e){}
+const pkey=()=>acct?'acct-'+acct.uid:player;                        // whose data this device shows; longer than any username, so they never mix
+const who=()=>acct?acct.name:player;                               // the name on screen
+const cloudPath=()=>acct?'users/'+acct.uid:'players/'+player;      // where it lives in the database
 // data saved before usernames existed belongs to Rafa11: merged in (never overwritten), day by day
 const tot=v=>{let a=0;for(const k in (v&&v.shots)||{})a+=(+v.shots[k].a||0);return a};
 function mergeDay(a,b){const sh={...((a&&a.shots)||{})};for(const id in (b&&b.shots)||{}){const x=b.shots[id];if(!sh[id]||(+x.a||0)>(+sh[id].a||0))sh[id]=x}return{shots:sh}}
@@ -38,7 +43,7 @@ try{if(!localStorage.getItem('restore-v2')){
  localStorage.setItem('restore-v2','1');localStorage.removeItem('moved-v1');
 }}catch(e){}
 // (the old 19 Dec restore now lives in the account, so nothing is seeded on a new device)
-const LSK=()=>'shot-tracker-v1:'+player;
+const LSK=()=>'shot-tracker-v1:'+pkey();
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
