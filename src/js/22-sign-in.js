@@ -25,6 +25,6 @@ $('gform').addEventListener('submit',async e=>{e.preventDefault();const n=$('gna
  try{localStorage.setItem(GK,JSON.stringify({uid:gUser.id,name:n}))}catch(x){}
  if(n!==player&&window.__switchPlayer)window.__switchPlayer(n);
  gateDone()});
-function gateDone(){$('gate').hidden=true;document.body.classList.remove('gated');try{render()}catch(e){}tourMaybe()}
+function gateDone(){$('gate').hidden=true;document.body.classList.remove('gated');usageSeen();try{render()}catch(e){}tourMaybe()}
 setTimeout(()=>gateStart().then(()=>{if($('gate').hidden)tourMaybe()}),0);
 
