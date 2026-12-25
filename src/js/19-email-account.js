@@ -2,7 +2,7 @@
    Inside Claude the page can't reach other servers, so there it keeps the Claude sign-in of 22-sign-in.js.
    These values identify the project and are public by design; firestore.rules is what protects the data.
    With an empty apiKey the website has no accounts and works as before. */
-const FBCONF={apiKey:'',authDomain:'glt-app-68c4f.firebaseapp.com',projectId:'glt-app-68c4f'};
+const FBCONF={apiKey:'AIzaSyAD-6qu2fWlkaEo_f-NyCsHzy3xg5Fcc5Q',authDomain:'glt-app-68c4f.firebaseapp.com',projectId:'glt-app-68c4f'};
 const FBV='13.5.1';
 const fbOn=()=>!!FBCONF.apiKey&&!(window.claude&&claude.use);
 let fbP=null;
