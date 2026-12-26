@@ -8,7 +8,6 @@ function drawSettings(){
   <form class="urow" id="uform"><input id="uin" value="${esc(player)}" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Username"><button type="submit">Save</button></form><div class="uerr" id="uerr"></div></section>`}
  <section class="sset"><h2>Design</h2><p>The colors of the whole app.</p><div class="sopts">${SKINS.map(([k,l])=>`<button data-skin-set="${k}" aria-pressed="${cur===k}"><span class="sw" data-sw="${k}"></span>${l}</button>`).join('')}</div></section>
  <section class="sset"><h2>Sound</h2><p>The bell at the end of every countdown and the ticks in the last seconds.</p><div class="sopts">${opt('sound',1,'On',SET.sound)}${opt('sound',0,'Off',!SET.sound)}</div></section>
- <section class="sset"><h2>Voice counting</h2><p>The language you speak when you count makes by voice.</p><div class="sopts"><button data-vlang="en-US" aria-pressed="${SET.vlang!=='he-IL'}">English: in / out</button><button data-vlang="he-IL" aria-pressed="${SET.vlang==='he-IL'}">עברית: נכנס / החטאתי</button></div></section>
  <section class="sset"><h2>Animations</h2><p>The moving figures and the court demos. Turn off to save battery.</p><div class="sopts">${opt('anim',1,'On',SET.anim)}${opt('anim',0,'Off',!SET.anim)}</div></section>
  <section class="sset"><h2>Rest between sets</h2><p>Changes every rest in the guided timer.</p><div class="sopts">${opt('rest',.75,'Shorter',SET.rest==.75)}${opt('rest',1,'Normal',SET.rest==1)}${opt('rest',1.25,'Longer',SET.rest==1.25)}</div></section>
  <section class="sset"><h2>Get-ready countdown</h2><p>Seconds before the first exercise starts.</p><div class="sopts">${[3,5,10].map(n=>opt('ready',n,n+' seconds',SET.ready==n)).join('')}</div></section>
@@ -33,7 +32,6 @@ document.addEventListener('click',e=>{
  if(b){const k=b.dataset.set,v=+b.dataset.v;SET[k]=(k==='sound'||k==='anim')?!!v:v;saveSet();
   if(k==='anim')for(const g of FIGLIST)drawFig(g,0);
   drawSettings();return}
- const vl=e.target.closest('[data-vlang]');if(vl){SET.vlang=vl.dataset.vlang;saveSet();drawSettings();return}
  const sk=e.target.closest('[data-skin-set]');
  if(sk){document.documentElement.setAttribute('data-skin',sk.dataset.skinSet);try{localStorage.setItem('skin-v1',sk.dataset.skinSet)}catch(x){}drawSettings();if(typeof render==='function')try{render()}catch(x){}}
  if(e.target.closest('#setbox [data-place]'))setTimeout(drawSettings,0);

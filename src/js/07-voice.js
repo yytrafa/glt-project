@@ -3,7 +3,7 @@ const VWORDS={made:['in','make','made','makes','swished','סל','בפנים','נ
  miss:['miss','missed','misses','missing','outside','פספוס','פיספסתי','פיספוס','החטיא','חטאתי','החטאת','out','no','brick','off','short','long','outs','owt','aut','doubt','nope','mist','airball','airballs','bricks','החטאתי','החטאה','לא','בחוץ','פספסתי','אאוט','אווט','אוט','מיס','בריק','החוצה']};
 let VD=null,vOn=false,vRec=null,vWired=false;
 try{if(window.claude&&claude.use)claude.use('dictation').then(d=>{VD=d}).catch(()=>{})}catch(e){}
-const vHintText=()=>SET.vlang==='he-IL'?'Say a spot like "פינה שמאל", then "נכנס" or "החטאתי"':'Say a spot like "left corner", then "in" or "out"';
+const vHintText=()=>'Say a spot like "left corner", then "in" or "out"';
 
 /* spot names by voice: side + place (+ "mid" for mid-range) */
 const VSIDE={left:'l',שמאל:'l',שמאלית:'l',משמאל:'l',right:'r',ימין:'r',ימנית:'r',מימין:'r'};
@@ -57,7 +57,7 @@ function vStart(){
   vSet(true);VD.start().catch(e=>{if(String(e&&e.message||e).includes('not_granted'))vSet(false,'The microphone was not allowed, so voice counting is off');else vFallback(vAppMsg())});return}
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR||vInApp){vFallback(vAppMsg());return}
- vRec=new SR();vRec.lang=SET.vlang||'en-US';vRec.continuous=true;vRec.interimResults=false;
+ vRec=new SR();vRec.lang='en-US';vRec.continuous=true;vRec.interimResults=false;
  vRec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)vHear(e.results[i][0].transcript)};
  vRec.onstart=()=>{clearTimeout(vStartT)};
  vRec.onerror=e=>{clearTimeout(vStartT);if(e.error==='no-speech'||e.error==='aborted')return;if(e.error==='not-allowed'&&!vIsIOS)vSet(false,'The microphone was not allowed. Allow it for this page and tap the button again');else vFallback(vAppMsg())};
@@ -76,7 +76,7 @@ function vFromText(){const raw=$('vtext').value;if(raw===vSeen)return;vSeen=raw;
  const said=$('vtext').value.trim().split(/\s+/).slice(-4).join(' ');
  if(!fresh.length){if(said)$('vhint').textContent=`Heard "${said.slice(0,40)}". Say a spot, then in or out. Not caught? Try make or miss`;return}
  vApply(fresh)}
-$('voice').hidden=true;$('vkb').hidden=false;$('vhint').textContent=SET.vlang==='he-IL'?'Tap the box, then the mic under the keyboard. Say a spot like "פינה שמאל", then "נכנס" or "החטאתי"':'Tap the box, then the mic under the keyboard. Say a spot like "left corner", then "in" or "out"';
+$('voice').hidden=true;$('vkb').hidden=false;$('vhint').textContent='Tap the box, then the mic under the keyboard. Say a spot like "left corner", then "in" or "out"';
 for(const ev of ['input','keyup','change','compositionend'])$('vtext').addEventListener(ev,()=>{$('vtext').scrollLeft=$('vtext').scrollWidth;clearTimeout(vDeb);vDeb=setTimeout(vFromText,600)});
 setInterval(()=>{if(document.activeElement===$('vtext'))vFromText()},1500);
 $('vtext').addEventListener('blur',()=>{clearTimeout(vDeb);vFromText()});
