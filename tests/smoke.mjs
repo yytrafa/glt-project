@@ -215,17 +215,17 @@ try {
     await p.addInitScript(() => localStorage.setItem('tour-v1', '1'));
     const settle = () => p.waitForTimeout(400), counts = () => sent.filter(x => x !== 'seconds');
     await p.goto('https://yytrafa.github.io/glt-project/'); await settle();
-    assert.deepEqual(counts(), ['newdevice', 'open']);
+    assert.deepEqual(counts(), ['device', 'newdevice', 'open']);
     await p.locator('#gguest').click(); await settle();
-    assert.deepEqual(counts(), ['newdevice', 'open', 'guest', 'newguest']);
+    assert.deepEqual(counts(), ['device', 'newdevice', 'open', 'guest', 'newguest']);
     await p.reload(); await settle();
-    assert.equal(counts().length, 4, 'counted twice on the same day');
+    assert.equal(counts().length, 5, 'counted twice on the same day');
     await p.evaluate(() => { location.hash = '#settings'; });
     await p.locator('#asignin').click();
     await p.locator('#gnick').fill('Dana'); await p.locator('#gemail').fill('dana@example.com'); await p.locator('#gpass').fill('123456');
     await p.locator('#gsubmit').click();
     await p.waitForFunction(() => document.querySelector('#gate').hidden); await settle();
-    assert.deepEqual(counts(), ['newdevice', 'open', 'guest', 'newguest', 'signup', 'email']);
+    assert.deepEqual(counts(), ['device', 'newdevice', 'open', 'guest', 'newguest', 'signup', 'email']);
     // time on screen is sent when the app is hidden, and only once. What a reload sends does not reach these routes
     seconds.length = 0;
     await p.waitForTimeout(700);
@@ -235,24 +235,24 @@ try {
     assert.ok(seconds.every(s => s >= 1 && s < 60), String(seconds));
     await ctx.close();
   });
-  await step('a new device is counted once, also when the first try is refused', async () => {
+  await step('every device is counted once ever, also when the first try is refused', async () => {
     const visit = async (seed, standalone) => {
       const ctx = await browser.newContext(); const p = await ctx.newPage(), ok = []; let refuse = true;
       await serve(p);
       await p.route('https://yytrafa.github.io/glt-project/', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: html }));
       await ctx.route('https://firestore.googleapis.com/**', r => {
         const f = JSON.parse(r.request().postData()).writes[0].updateTransforms.map(t => t.fieldPath);
-        if (refuse && f.includes('newdevice')) return r.fulfill({ status: 403, json: {} });
+        if (refuse && (f.includes('newdevice') || f.includes('device'))) return r.fulfill({ status: 403, json: {} });
         ok.push(...f); return r.fulfill({ json: {} });
       });
       await p.addInitScript(([seed, standalone]) => { if (standalone) Object.defineProperty(navigator, 'standalone', { value: true }); if (!sessionStorage.seeded) { sessionStorage.seeded = 1; for (const k in seed) localStorage.setItem(k, seed[k]); } }, [seed, standalone]);
-      const n = () => ok.filter(x => x === 'newdevice').length;
+      const n = () => ['device', 'newdevice'].map(k => ok.filter(x => x === k).length).join();
       await p.goto('https://yytrafa.github.io/glt-project/'); await p.waitForTimeout(400);
-      assert.ok(ok.includes('open'), 'a refused count held back the others'); assert.equal(n(), 0);
+      assert.ok(ok.includes('open'), 'a refused count held back the others'); assert.equal(n(), '0,0');
       refuse = false; await p.reload(); await p.waitForTimeout(400); const first = n();
       await p.reload(); await p.waitForTimeout(400); assert.equal(n(), first, 'counted twice'); await ctx.close(); return first;
     };
-    assert.deepEqual(await Promise.all([visit({}), visit({ 'gate-v1': '{"uid":null,"name":"guest-abc"}' }), visit({ 'counted-v1': '{"day":"2026-01-02","today":["open"],"ever":[]}' }), visit({}, true)]), [1, 0, 0, 0]);
+    assert.deepEqual(await Promise.all([visit({}), visit({ 'gate-v1': '{"uid":null,"name":"guest-abc"}' }), visit({ 'counted-v1': '{"day":"2026-01-02","today":["open"],"ever":[]}' }), visit({}, true)]), ['1,1', '1,0', '1,0', '0,0']);
   });
   await step('a day with hundreds of shots fits a small phone', async () => {
     const ctx = await browser.newContext({ viewport: { width: 375, height: 740 } });
