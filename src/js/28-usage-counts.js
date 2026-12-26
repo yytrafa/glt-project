@@ -2,6 +2,7 @@
    One document a day, stats/<UTC date>, holding only totals: no names, emails or device ids.
    open: devices that opened the app that day. guest / email: devices that used it that day as a guest / with an account.
    seconds: time the app was on the screen, all devices together.
+   device: every device, once ever, on the day it was first counted. The sum over all days is the number of different devices.
    newdevice: devices that opened the app for the first time. Opening it from the home screen is not a new device.
    newguest: devices that joined as a guest for the first time. signup: accounts created.
    firestore.rules lets anyone add to today's totals in small steps and read them, nothing else. scripts/usage-report.mjs reads them. */
@@ -26,12 +27,19 @@ function usageCount(...names){
   localStorage.setItem(UCK,JSON.stringify({day,today:[...today,...add.filter(n=>n!=='newguest'&&n!=='signup')],ever:[...ever,...add.filter(n=>n==='newguest')]}));
  }).catch(()=>{});
 }
-// A first open is marked on the device and stays marked until the count went through. It is sent alone, so the other counts never depend on it
-const UCN='new-device-v1';
-function usageNew(){
+// Counted once per device, ever. What is due is marked on the device and stays marked until the count went through.
+// Each is sent alone, so no count depends on another being accepted
+const UCD='device-count-v1';
+function usageDevice(){
  if(!ucOn())return;
- try{if(!lsJson(UCK)&&!gGet()&&!guestHasData()&&!hsInstalled())localStorage.setItem(UCN,'1');if(!localStorage.getItem(UCN))return}catch(e){return}
- ucQ=ucQ.then(async()=>{const r=await ucSend(ucDay(),{newdevice:1});if(r.ok)localStorage.removeItem(UCN)}).catch(()=>{});
+ let c;
+ try{c=lsJson(UCD);
+  if(!c){
+   const fresh=!lsJson(UCK)&&!gGet()&&!guestHasData(),home=fresh&&hsInstalled();   // a first open from the home screen: this phone was counted in its browser
+   c={device:!home,newdevice:(fresh&&!home)||!!localStorage.getItem('new-device-v1')};
+   localStorage.setItem(UCD,JSON.stringify(c));localStorage.removeItem('new-device-v1')}
+ }catch(e){return}
+ for(const n of ['device','newdevice'])if(c[n])ucQ=ucQ.then(async()=>{const r=await ucSend(ucDay(),{[n]:1});if(r.ok){c[n]=false;localStorage.setItem(UCD,JSON.stringify(c))}}).catch(()=>{});
 }
 // called on every open and again when the sign-in screen closes
 function usageSeen(){
@@ -40,7 +48,7 @@ function usageSeen(){
  else if(g&&g.uid===null)usageCount('open','guest','newguest');
  else usageCount('open');
 }
-setTimeout(()=>{usageNew();usageSeen()},0);
+setTimeout(()=>{usageDevice();usageSeen()},0);
 
 // time on screen: sent when the app is hidden or closed. An hour at most each time, so a forgotten tab doesn't distort the total
 let ucShown=document.visibilityState==='visible'?performance.now():null;
