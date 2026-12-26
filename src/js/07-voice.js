@@ -1,6 +1,6 @@
 /* ---------- voice counting ---------- */
-const VWORDS={made:['in','make','made','makes','swished','סל','בפנים','נכנסו','קליעה','yes','good','swish','bucket','money','cash','nice','inn','נכנס','נכנסה','כן','קלעתי','קליעה','יש','אין','סוויש','מייק','באקט','גוד'],
- miss:['miss','missed','misses','missing','outside','פספוס','פיספסתי','פיספוס','החטיא','חטאתי','החטאת','out','no','brick','off','short','long','החטאתי','החטאה','לא','בחוץ','פספסתי','אאוט','אווט','אוט','מיס','בריק','החוצה']};
+const VWORDS={made:['in','make','made','makes','swished','סל','בפנים','נכנסו','קליעה','yes','good','swish','bucket','money','cash','nice','inn','en','ian','yin','een','ins','swoosh','swishes','splash','scored','nailed','buckets','נכנס','נכנסה','כן','קלעתי','קליעה','יש','אין','סוויש','מייק','באקט','גוד'],
+ miss:['miss','missed','misses','missing','outside','פספוס','פיספסתי','פיספוס','החטיא','חטאתי','החטאת','out','no','brick','off','short','long','outs','owt','aut','doubt','nope','mist','airball','airballs','bricks','החטאתי','החטאה','לא','בחוץ','פספסתי','אאוט','אווט','אוט','מיס','בריק','החוצה']};
 let VD=null,vOn=false,vRec=null,vWired=false;
 try{if(window.claude&&claude.use)claude.use('dictation').then(d=>{VD=d}).catch(()=>{})}catch(e){}
 const vHintText=()=>SET.vlang==='he-IL'?'Say a spot like "פינה שמאל", then "נכנס" or "החטאתי"':'Say a spot like "left corner", then "in" or "out"';
@@ -9,7 +9,15 @@ const vHintText=()=>SET.vlang==='he-IL'?'Say a spot like "פינה שמאל", th
 const VSIDE={left:'l',שמאל:'l',שמאלית:'l',משמאל:'l',right:'r',ימין:'r',ימנית:'r',מימין:'r'};
 const VPLACE={corner:'c',פינה:'c',בפינה:'c',wing:'w',כנף:'w',בכנף:'w',slot:'s',סלוט:'s',baseline:'b',בייסליין:'b',בסיס:'b',block:'p',בלוק:'p',post:'p',elbow:'e',מרפק:'e',top:'t',טופ:'t',למעלה:'t'};
 const VMID=['mid','midrange','middle','מיד','מידריינג','בינוני','חצי'];
-function vParse(text){const w=String(text).toLowerCase().replace(/-/g,' ').replace(/[^\p{L}\s']/gu,' ').split(/\s+/).filter(Boolean);const out=[];
+/* what dictation often writes instead of a spot name; the loose ones count only right after "left" or "right" */
+const VFIX={lefts:'left',lift:'left',rights:'right',write:'right',rite:'right',corners:'corner',korner:'corner',coroner:'corner',wings:'wing',slots:'slot',blocks:'block',vaseline:'baseline',baselines:'baseline',freethrow:'free throw',freethrows:'free throw'};
+const VLOOSE={quarter:'corner',owner:'corner',win:'wing',ring:'wing',king:'wing',swing:'wing',when:'wing',slut:'slot',lot:'slot',blog:'block',black:'block',bass:'baseline'};
+function vWords(text){const t=String(text).toLowerCase().normalize('NFKD').replace(/\p{M}/gu,'').normalize('NFC').replace(/-/g,' ').replace(/[^\p{L}\p{N}\s']/gu,' ').replace(/\b(base|bass) line\b/g,'baseline').replace(/\bair balls?\b/g,'airball').replace(/\b(free|three|3) (through|threw|flow|throws?)\b/g,'free throw');
+ const w=[];for(const x of t.split(/\s+/).filter(Boolean)){
+  if(/^(?:in|out|make|miss){2,}$/.test(x)){w.push(...x.match(/in|out|make|miss/g));continue}
+  const y=VSIDE[w[w.length-1]]&&VLOOSE[x]||(['write','rite','lift'].includes(x)?x:VFIX[x]||x);w.push(...y.split(' '))}
+ return w.map((x,i)=>['write','rite','lift'].includes(x)&&VPLACE[VLOOSE[w[i+1]]||w[i+1]]?VFIX[x]:x)}
+function vParse(text){const w=vWords(text);const out=[];
  for(let i=0;i<w.length;i++){const x=w[i];
   if((x==='free'&&/^throws?$/.test(w[i+1]||''))||x==='עונשין'||(x==='foul'&&w[i+1]==='line')){out.push({spot:'ft'});if(x!=='עונשין')i++;continue}
   const pl=VPLACE[x];
@@ -66,7 +74,7 @@ let vLastSpot=null,vSeen='';
 function vFromText(){const raw=$('vtext').value;if(raw===vSeen)return;vSeen=raw;const tk=vParse(raw);
  {const ls=[...tk].reverse().find(t=>t.spot);if(ls&&vLastSpot&&ls.spot!==vLastSpot&&tk.slice(vDone).every(t=>!t.spot)){vLastSpot=ls.spot;sel=ls.spot;render();const sp=SPOTS.find(s=>s.id===sel);$('vhint').textContent='Now at '+sp.n}else if(ls)vLastSpot=ls.spot}if(tk.length<vDone)vDone=tk.length;const fresh=tk.slice(vDone);vDone=tk.length;
  const said=$('vtext').value.trim().split(/\s+/).slice(-4).join(' ');
- if(!fresh.length){if(said)$('vhint').textContent=`Heard "${said.slice(0,40)}". Say a spot, then in or out`;return}
+ if(!fresh.length){if(said)$('vhint').textContent=`Heard "${said.slice(0,40)}". Say a spot, then in or out. Not caught? Try make or miss`;return}
  vApply(fresh)}
 $('voice').hidden=true;$('vkb').hidden=false;$('vhint').textContent=SET.vlang==='he-IL'?'Tap the box, then the mic under the keyboard. Say a spot like "פינה שמאל", then "נכנס" or "החטאתי"':'Tap the box, then the mic under the keyboard. Say a spot like "left corner", then "in" or "out"';
 for(const ev of ['input','keyup','change','compositionend'])$('vtext').addEventListener(ev,()=>{$('vtext').scrollLeft=$('vtext').scrollWidth;clearTimeout(vDeb);vDeb=setTimeout(vFromText,600)});

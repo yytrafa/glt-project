@@ -106,6 +106,13 @@ try {
     assert.equal(await page.locator('html').getAttribute('data-skin'), 'arena');
     await page.screenshot({ path: join(shots, 'settings.png') });
   });
+  await step('voice box understands misheard words', async () => {
+    await go('#shots');
+    await page.locator('#vclear').evaluate((b) => b.click());
+    await page.locator('#vtext').fill('left quarter inout in');
+    await page.waitForFunction(() => /2 made, 1 missed/.test(document.getElementById('vhint').textContent), null, { timeout: 4000 });
+    assert.match(await page.locator('#sname').textContent(), /^Left corner/);
+  });
   await step('every screen opens at the top', async () => {
     const top = () => page.evaluate(() => Math.round(scrollY));
     for (const [from, to] of [['#settings', '#badges'], ['#workouts', '#shots'], ['#badges', '#settings']]) {
