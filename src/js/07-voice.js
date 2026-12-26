@@ -69,7 +69,7 @@ function vFromText(){const raw=$('vtext').value;if(raw===vSeen)return;vSeen=raw;
  if(!fresh.length){if(said)$('vhint').textContent=`Heard "${said.slice(0,40)}". Say a spot, then in or out`;return}
  vApply(fresh)}
 $('voice').hidden=true;$('vkb').hidden=false;$('vhint').textContent=SET.vlang==='he-IL'?'Tap the box, then the mic under the keyboard. Say a spot like "פינה שמאל", then "נכנס" or "החטאתי"':'Tap the box, then the mic under the keyboard. Say a spot like "left corner", then "in" or "out"';
-for(const ev of ['input','keyup','change','compositionend'])$('vtext').addEventListener(ev,()=>{clearTimeout(vDeb);vDeb=setTimeout(vFromText,600)});
+for(const ev of ['input','keyup','change','compositionend'])$('vtext').addEventListener(ev,()=>{$('vtext').scrollLeft=$('vtext').scrollWidth;clearTimeout(vDeb);vDeb=setTimeout(vFromText,600)});
 setInterval(()=>{if(document.activeElement===$('vtext'))vFromText()},1500);
 $('vtext').addEventListener('blur',()=>{clearTimeout(vDeb);vFromText()});
 $('vclear').addEventListener('click',()=>{$('vtext').value='';vDone=0;vLastSpot=null;vSeen='';$('vhint').textContent='Cleared';$('vtext').focus()});
