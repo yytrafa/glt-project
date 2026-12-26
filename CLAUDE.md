@@ -45,6 +45,7 @@ The standalone website, https://yytrafa.github.io/glt-project/, is separate from
 | Exercise animations | `js/12-*` to `js/14-*` |
 | Badges, tour, settings | `js/21-*`, `js/24-*`, `js/25-*` |
 | Anonymous daily usage counts | `js/28-usage-counts.js`; report: `node scripts/usage-report.mjs` |
+| "Open as an app" button and guide (phones, website only) | `js/29-home-screen.js`, `css/10-home-screen.css`; pictures in `site/home/` |
 | Sign-in inside Claude, saving to the account | `js/22-sign-in.js`, `js/27-account-sync.js` |
 | Email accounts on the website, guest to account | `js/19-email-account.js`, `firestore.rules` |
 | Designs (skins) | `css/01-base-themes.css`; Arena in `css/09-arena.css` |

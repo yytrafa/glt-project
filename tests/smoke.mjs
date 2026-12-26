@@ -248,6 +248,44 @@ try {
     await p.screenshot({ path: join(shots, 'history.png') });
     await ctx.close();
   });
+  await step('phones not running from the home screen get the Open as an app guide', async () => {
+    const IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)';
+    const open = async (userAgent, skin, installed) => {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, userAgent });
+      const p = await ctx.newPage(); p.bad = []; p.on('pageerror', e => p.bad.push(e.message)); await serve(p);
+      await p.route('http://glt.test/home/*', r => r.fulfill({ path: join(ROOT, 'site/home', r.request().url().split('/').pop()), contentType: 'image/webp' }));
+      await p.addInitScript(([skin, installed]) => { localStorage.setItem('tour-v1', '1'); localStorage.setItem('minimal-v1', '1'); localStorage.setItem('arena-v1', '1'); localStorage.setItem('skin-v1', skin); if (installed) Object.defineProperty(navigator, 'standalone', { value: true }); }, [skin, installed]);
+      await p.goto('http://glt.test/'); await p.locator('#gguest').waitFor(); return p;
+    };
+    const run = async (name, ua, skin, steps, pics) => {
+      const p = await open(ua, skin);
+      const y = async q => (await p.locator(q).boundingBox()).y;
+      assert.ok(await y('#hsgate') < await y('#gmailbox'), 'the button is not above the email form');
+      await p.screenshot({ path: join(shots, `home-gate-${name}.png`) });
+      await p.locator('#hsgate').click();
+      assert.equal(await p.locator('.hsteps li').count(), steps);
+      assert.equal(await p.locator('.hsteps img').count(), pics);
+      await p.waitForFunction(() => [...document.querySelectorAll('.hsteps img')].every(i => i.complete && i.naturalWidth));
+      await p.locator('#hsheet').screenshot({ path: join(shots, `home-guide-${name}.png`) });
+      await p.locator('#hsx').click();
+      assert.ok(await p.locator('#gate').isVisible());
+      await p.locator('#gguest').click();
+      await p.screenshot({ path: join(shots, `home-main-${name}.png`) });
+      await p.locator('.spot[data-id="ft"]').click(); await p.locator('#hit').click();
+      await p.locator('#hsmain').click();
+      assert.equal(await p.locator('.hskeep').count(), pics ? 1 : 0);
+      await p.locator('#hsdone').click();
+      assert.ok(await p.locator('#hsmain').isHidden());
+      assert.ok(await p.evaluate(() => !document.body.classList.contains('gated')));
+      await p.reload(); await p.waitForTimeout(200);
+      assert.ok(await p.locator('#hsmain').isHidden());
+      assert.deepEqual(p.bad, []); await p.context().close();
+    };
+    const installed = async () => { const p = await open(IOS + ' Mobile/15E148', 'minimal', true); assert.ok(await p.locator('#hsgate').isHidden()); await p.context().close(); };
+    const android = 'Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';
+    await Promise.all([run('instagram', IOS + ' Mobile/15E148 Instagram 400.0', 'minimal', 5, 5), run('safari', IOS + ' Version/26.0 Mobile/15E148 Safari/604.1', 'arena', 3, 3), run('android', android, 'minimal', 3, 0), installed()]);
+    assert.ok(await page.locator('#hsmain').isHidden(), 'shown on a computer');
+  });
   await step('no sideways scrolling, no page errors', async () => {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'page is wider than the screen');
     assert.deepEqual(errors, []);
