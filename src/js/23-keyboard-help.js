@@ -13,7 +13,7 @@ const VHOW={
 let vsDev=VDEV;
 function vsDraw(){$('vstabs').innerHTML=Object.entries(VHOW).map(([k,v])=>`<button data-vd="${k}" aria-pressed="${k===vsDev}">${v.n}${k===VDEV?' · yours':''}</button>`).join('');
  const v=VHOW[vsDev];$('vsbody').innerHTML=`<div class="vspic">${v.pic()}</div><ol class="tsteps vssteps">${v.steps.map(x=>`<li><span>${x}</span></li>`).join('')}</ol>
- <p class="vsfix">${v.fix}</p><p class="vsfix">To talk in Hebrew, switch the keyboard to Hebrew and pick <b>עברית</b> under Voice counting in Settings.</p>`;
+ <p class="vsfix">${v.fix}</p><p class="vsfix">Make sure your keyboard is set to <b>English</b>.</p>`;
  $('vstabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{vsDev=b.dataset.vd;vsDraw()})}
 $('vhowt').innerHTML='<span class="vlong">How to use the mic</span><span class="vshort">Mic help</span>';$('vsay').addEventListener('click',()=>{const o=$('vsaylist').hidden;$('vsaylist').hidden=!o;$('vsay').setAttribute('aria-expanded',o)});
 $('vhow').addEventListener('click',()=>{vsDev=VDEV;vsDraw();$('vsheet').hidden=false;document.body.classList.add('gated');$('vsx').focus()});
