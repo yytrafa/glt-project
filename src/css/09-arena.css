@@ -256,7 +256,7 @@ body.gated{overflow:hidden}
 /* compact voice box: words hidden, only Make / Miss shows */
 #vclear,#vhint,#todayline{display:none!important}
 .vkbrow{position:relative;max-width:300px}
-.vkbrow input#vtext{height:44px;padding:0 14px;font-size:16px;border-radius:12px;color:transparent!important;-webkit-text-fill-color:transparent;caret-color:var(--ink)}
+.vkbrow input#vtext{height:44px;padding:0 88px 0 14px;font-size:16px;border-radius:12px;color:var(--ink);-webkit-text-fill-color:var(--ink);caret-color:var(--ink)}
 .vkbrow input#vtext::placeholder{color:var(--mute);-webkit-text-fill-color:var(--mute)}
 .vfeed{position:absolute;right:6px;top:50%;transform:translateY(-50%) scale(.8);opacity:0;padding:6px 14px;border-radius:9px;font:800 17px var(--font-h);pointer-events:none;transition:opacity .2s,transform .2s}
 .vfeed.show{opacity:1;transform:translateY(-50%) scale(1)}
@@ -275,7 +275,7 @@ body.gated{overflow:hidden}
 .vshort{display:none}@media(max-width:400px){.vlong{display:none}.vshort{display:inline}}
 
 /* Make / Miss fills the whole voice box */
-.vfeed{inset:0!important;right:0!important;top:0!important;transform:scale(.96)!important;display:grid;place-items:center;border-radius:12px;padding:0!important;font:800 22px var(--font-h)!important;letter-spacing:.02em}
+.vfeed{inset:6px 6px 6px auto!important;min-width:74px;transform:scale(.96)!important;display:grid;place-items:center;border-radius:8px;padding:0 10px!important;font:800 17px var(--font-h)!important;letter-spacing:.02em}
 .vfeed.show{transform:scale(1)!important}
 .vfeed.pop{animation:vfpop .3s}@keyframes vfpop{0%{transform:scale(.9)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
-.vfeed.need{font-size:16px!important}
+.vfeed.need{font-size:14px!important}
