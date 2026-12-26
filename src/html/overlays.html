@@ -5,6 +5,11 @@
  <div class="vstabs" id="vstabs"></div>
  <div id="vsbody"></div>
 </div></div>
+<div id="hsheet" class="vsheet hsheet" hidden role="dialog" aria-modal="true" aria-labelledby="hsh"><div class="vscard">
+ <button class="vsx" id="hsx" aria-label="Close">×</button>
+ <h2 id="hsh">Open GLT as an app</h2>
+ <div id="hsbody"></div>
+</div></div>
 <div id="tour" class="tour" hidden role="dialog" aria-modal="true" aria-label="How to use GLT">
  <button class="tskip" id="tskip">Skip</button>
  <div class="ttrack" id="ttrack"></div>
@@ -16,6 +21,7 @@
   <div id="gstep1">
    <h2 id="gtitle">Sign in to GLT</h2>
    <p class="gsub" id="gsub">Sign in with Gmail. You only do this once on each device.</p>
+   <button type="button" class="hsbtn" id="hsgate" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M12 8.5v7M8.5 12h7"/></svg>Open as an app</button>
    <div id="gmailbox" hidden>
     <div class="gtabs"><button type="button" data-gmode="new" aria-pressed="true">Create account</button><button type="button" data-gmode="login" aria-pressed="false">Log in</button></div>
     <form id="geform" class="geform" novalidate>

@@ -9,7 +9,7 @@ execFileSync('npm', ['run', '-s', 'site'], { cwd: ROOT, stdio: 'ignore' });
 const get = p => execFileSync('curl', ['-fsS', '--retry', '3', '-m', '30', URL_ + p], { maxBuffer: 1e8 });
 
 let bad = 0;
-for (const f of ['index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png']) {
+for (const f of ['index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', ...[1, 2, 3, 4, 5].map(n => `home/${n}.webp`)]) {
   try {
     const same = get(f).equals(readFileSync(join(ROOT, 'dist/site', f)));
     console.log(`${same ? 'ok     ' : 'DIFFERS'} ${f}`);

@@ -1,0 +1,14 @@
+/* "Open as an app" button and its guide */
+.hsbtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border:0;border-radius:14px;background:var(--go);color:var(--go-ink,#04230f);font:700 17px var(--font);cursor:pointer}
+.hsbtn[hidden]{display:none}
+.hsbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;flex:none}
+#hsmain{margin:12px auto 0;width:calc(100% - 24px);max-width:900px}
+#hsgate{width:100%;margin-bottom:16px}
+.hsheet{z-index:90}
+.hskeep{margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1px solid #e0a32e;font-size:15px}
+.hsteps{list-style:none;margin:0;padding:0;display:grid;gap:22px}
+.hst{display:flex;gap:12px;align-items:flex-start;font-size:17px;line-height:1.35}
+.hst>span{padding-top:3px}.hst small{display:block;margin-top:3px;font-size:14px;color:var(--mute)}
+.hsn{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--go);color:var(--go-ink,#04230f);font-size:16px}
+.hsteps img{display:block;width:100%;height:auto;margin-top:10px;border-radius:14px;border:1px solid var(--line)}
+.hsdone{display:block;width:100%;min-height:48px;margin-top:22px;border:1px solid var(--line);border-radius:14px;background:none;color:inherit;font:600 16px var(--font);cursor:pointer}
