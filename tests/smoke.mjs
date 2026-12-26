@@ -235,6 +235,19 @@ try {
     assert.ok(seconds.every(s => s >= 1 && s < 60), String(seconds));
     await ctx.close();
   });
+  await step('a day with hundreds of shots fits a small phone', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 375, height: 740 } });
+    const p = await ctx.newPage(); await serve(p);
+    await p.addInitScript(() => { for (const [k, v] of Object.entries({ 'tour-v1': '1', 'player-v1': 'demo', 'shot-tracker-v1:demo': JSON.stringify({ '2026-01-02': { shots: { ft: { m: 100, a: 100 }, c3l: { m: 145, a: 210 } } } }) })) localStorage.setItem(k, v); });
+    await p.goto('http://glt.test/'); await p.waitForTimeout(200);
+    if (await p.locator('#gguest').isVisible()) await p.locator('#gguest').click();
+    assert.match(await p.locator('#hist tbody').textContent(), /245\/310/);
+    const r = await p.evaluate(() => { const right = q => document.querySelector(q).getBoundingClientRect().right; return { page: document.documentElement.scrollWidth - innerWidth, del: right('#hist .del button') - right('.scroll') }; });
+    assert.ok(r.page <= 0 && r.del <= 1, JSON.stringify(r));
+    await p.locator('#hist').scrollIntoViewIfNeeded();
+    await p.screenshot({ path: join(shots, 'history.png') });
+    await ctx.close();
+  });
   await step('no sideways scrolling, no page errors', async () => {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'page is wider than the screen');
     assert.deepEqual(errors, []);

@@ -11,14 +11,14 @@
 .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
 .panel h3{font-size:19px;margin-bottom:12px}
 .bars{display:grid;gap:8px}
-.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 6.6em;gap:10px;align-items:center;font-size:14px;cursor:pointer;border:0;background:none;padding:2px 0;text-align:start}
+.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) minmax(6.6em,max-content);gap:10px;align-items:center;font-size:14px;cursor:pointer;border:0;background:none;padding:2px 0;text-align:start}
 .bar .track{height:14px;background:light-dark(#f1ece6,#2a2826);border-radius:7px;overflow:hidden}
 .bar .fill{height:100%;border-radius:7px}
 .bar .v{text-align:end;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
 .bar .v small{font-weight:400;color:var(--mute)}
 .empty{color:var(--mute);font-size:15px;padding:8px 0}
 .zones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-@media(max-width:420px){.stats h2{font-size:24px}.zone{padding:10px}.zone span,.zone small{font-size:13px;line-height:1.3}.zone b{font-size:22px}.bar{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 6.2em;font-size:13px}}
+@media(max-width:420px){.stats h2{font-size:24px}.zone{padding:10px}.zone span,.zone small{font-size:13px;line-height:1.3}.zone b{font-size:22px}.bar{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) minmax(6.2em,max-content);font-size:13px}}
 .zone{border-radius:14px;padding:12px;border:1px solid var(--line)}
 .zone span{font-size:14px;color:var(--mute);display:block}
 .zone b{font:800 26px/1.2 var(--font-h)}
@@ -37,5 +37,8 @@ th{font-weight:600;color:var(--mute);font-size:13px;text-align:start;padding:6px
 td{padding:10px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
 td.del{text-align:end}
 td.del button{border:1px solid var(--line);background:none;border-radius:9px;min-height:36px;padding:0 10px;font-size:13px;color:var(--mute)}
+/* three-digit days must fit a phone; anything wider scrolls inside the card */
+.scroll{overflow-x:auto}
+@media(max-width:420px){#hist{font-size:13px}#hist th,#hist td{padding-inline:4px;white-space:nowrap}#hist th:first-child,#hist td:first-child{padding-inline-start:0}#hist td:last-child{padding-inline-end:0}#hist .del button{padding:0 7px}}
 td.del button.armed{border-color:var(--hot);color:var(--hot)}
 footer{color:var(--mute);font-size:13px;padding:0 0 30px}
