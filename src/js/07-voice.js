@@ -1,8 +1,7 @@
 /* ---------- voice counting ---------- */
 const VWORDS={made:['in','make','made','makes','swished','סל','בפנים','נכנסו','קליעה','yes','good','swish','bucket','money','cash','nice','inn','en','ian','yin','een','ins','swoosh','swishes','splash','scored','nailed','buckets','נכנס','נכנסה','כן','קלעתי','קליעה','יש','אין','סוויש','מייק','באקט','גוד'],
  miss:['miss','missed','misses','missing','outside','פספוס','פיספסתי','פיספוס','החטיא','חטאתי','החטאת','out','no','brick','off','short','long','outs','owt','aut','doubt','nope','mist','airball','airballs','bricks','החטאתי','החטאה','לא','בחוץ','פספסתי','אאוט','אווט','אוט','מיס','בריק','החוצה']};
-let VD=null,vOn=false,vRec=null,vWired=false;
-try{if(window.claude&&claude.use)claude.use('dictation').then(d=>{VD=d}).catch(()=>{})}catch(e){}
+let vOn=false,vRec=null;
 const vHintText=()=>'Say a spot like "left corner", then "in" or "out"';
 
 /* spot names by voice: side + place (+ "mid" for mid-range) */
@@ -39,33 +38,37 @@ let vFT=null,vFQ=[],vFBusy=false;
 function vFlash(k){vFQ.push(k);if(!vFBusy)vFNext()}
 function vFNext(){const k=vFQ.shift();const f=$('vfeed');if(!k){vFBusy=false;vFT=setTimeout(()=>f.classList.remove('show'),1600);return}vFBusy=true;clearTimeout(vFT);
  f.className='vfeed '+k;f.textContent=k==='make'?'Make':k==='miss'?'Miss':'Pick a spot first';void f.offsetWidth;f.classList.add('show','pop');setTimeout(vFNext,vFQ.length?650:250)}
-function vSet(on,msg){vOn=on;$('voice').setAttribute('aria-pressed',on);$('voice').classList.toggle('live',on);$('vlabel').textContent=on?'Listening… tap to stop':'Tap to count by voice';$('vhint').textContent=msg!=null?msg:(on?vHintText():'')}
-function vHear(text){if(vApply(vParse(text)))return;if(!sel){vSet(vOn,'Say a spot first, like "left corner"');return}
- const ws=String(text).toLowerCase().replace(/[^\p{L}\s']/gu,' ').split(/\s+/).filter(Boolean);let m=0,x=0;
- for(const w of ws){if(VWORDS.made.includes(w))m++;else if(VWORDS.miss.includes(w))x++}
- for(let i=0;i<m;i++)$('hit').click();for(let i=0;i<x;i++)$('miss').click();
- if(m||x)$('vhint').textContent=`Heard "${text.trim().slice(0,40)}": ${m?m+' made':''}${m&&x?', ':''}${x?x+' missed':''}`}
-const vIOSOther=/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent);
-const vNoMsg=()=>vIOSOther?'Chrome on iPhone can\'t do speech recognition. Open the app in Safari to count by voice, or use the Made and Missed buttons':'Voice counting works in Chrome on a computer or Android, in Safari, and in the Claude desktop app. Here, use the Made and Missed buttons';
+function vSet(on,msg){vOn=on;$('voice').setAttribute('aria-pressed',on);$('voice').classList.toggle('live',on);$('vlabel').textContent=on?'Listening… tap to stop':'Listen hands-free';$('vhint').textContent=msg!=null?msg:(on?vHintText():'')}
+/* Hands-free listening on iPhone and iPad. The keyboard mic belongs to the phone, which turns it off by itself, and a page can't press it again.
+   Here the page listens itself: whenever the phone ends a listening round, a new one starts, until the player stops it. */
 const vIsIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const vInApp=vIsIOS&&(!/Safari\//.test(navigator.userAgent)||vIOSOther);
-let vStartT=null;
-function vFallback(msg){vSet(false,msg);$('vkb').hidden=false;$('vlabel').textContent='Try the mic button again'}
-const vAppMsg=()=>vIsIOS&&!vInApp?'Listening didn\'t start in this browser, so use the box: tap it, then the mic under the keyboard':vIsIOS?'Inside the Claude app on iPhone a page can\'t open the microphone by itself, so use the box: tap it, then the mic under the keyboard. In Safari the button works':'This browser can\'t listen from a button. Use the box: tap it, then the mic on your keyboard';
-function vStart(){
- if(VD){if(!vWired){vWired=true;VD.onFinal(({text})=>vHear(text));VD.onPartial(({text})=>{if(vOn)$('vhint').textContent='… '+text});VD.onState(({state,reason})=>{if(state==='idle'&&vOn){vSet(false,reason==='hidden'?'Voice stopped when the app went to the background':'')}})}
-  vSet(true);VD.start().catch(e=>{if(String(e&&e.message||e).includes('not_granted'))vSet(false,'The microphone was not allowed, so voice counting is off');else vFallback(vAppMsg())});return}
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR||vInApp){vFallback(vAppMsg());return}
- vRec=new SR();vRec.lang='en-US';vRec.continuous=true;vRec.interimResults=false;
- vRec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)vHear(e.results[i][0].transcript)};
- vRec.onstart=()=>{clearTimeout(vStartT)};
- vRec.onerror=e=>{clearTimeout(vStartT);if(e.error==='no-speech'||e.error==='aborted')return;if(e.error==='not-allowed'&&!vIsIOS)vSet(false,'The microphone was not allowed. Allow it for this page and tap the button again');else vFallback(vAppMsg())};
- vRec.onend=()=>{if(vOn)try{vRec.start()}catch(x){vSet(false)}};
- try{vRec.start();vSet(true);clearTimeout(vStartT);vStartT=setTimeout(()=>{if(vOn){try{vRec.stop()}catch(x){}vFallback(vAppMsg())}},4000)}catch(x){vFallback(vAppMsg())}}
-function vStop(){vSet(false);try{VD&&VD.stop()}catch(e){}try{vRec&&vRec.stop()}catch(e){}}
+const VSR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const vCanListen=!!VSR&&vIsIOS&&(navigator.standalone===true||/Safari\//.test(navigator.userAgent))&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent);
+let vRound=0,vAgainT,vQuietT,vFails=0,vEver=false,vWake=null;
+function vKeepAwake(on){try{if(!on){vWake&&vWake.release();vWake=null}else if(!vWake)navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>{if(!vOn||vWake)return w.release();vWake=w;w.addEventListener('release',()=>{if(vWake===w)vWake=null})}).catch(()=>{})}catch(e){}}
+function vDrop(){vRound++;clearTimeout(vAgainT);clearTimeout(vQuietT);const r=vRec;vRec=null;if(r){r.onstart=r.onresult=r.onerror=r.onend=null;try{r.abort()}catch(e){}}}
+function vAgain(ms){clearTimeout(vAgainT);vAgainT=setTimeout(vListen,ms)}
+function vListen(){
+ if(!vOn||document.hidden)return;vDrop();const me=vRound,r=vRec=new VSR();let done=0,text='',deb,started=false,err='';
+ const mine=()=>vOn&&me===vRound;
+ const count=()=>{clearTimeout(deb);const tk=vParse(text);if(tk.length>done){const f=tk.slice(done);done=tk.length;vApply(f)}else if(text.trim()&&!tk.length)$('vhint').textContent=`Heard "${text.trim().split(/\s+/).slice(-4).join(' ').slice(0,40)}". Say a spot, then in or out`};
+ // the phone sometimes goes deaf without saying so: a quiet round is replaced by a new one
+ const quiet=ms=>{clearTimeout(vQuietT);vQuietT=setTimeout(()=>{if(!mine())return;if(!started&&!vEver)return vGiveUp();count();vListen()},ms)};
+ r.lang='en-US';r.continuous=true;r.interimResults=true;
+ r.onstart=()=>{if(!mine())return;started=vEver=true;quiet(25000)};
+ r.onresult=e=>{if(!mine())return;started=vEver=true;vFails=0;text=[...e.results].map(x=>x[0].transcript).join(' ');clearTimeout(deb);if(e.results[e.results.length-1].isFinal)count();else deb=setTimeout(()=>{if(mine())count()},500);quiet(25000)};
+ r.onerror=e=>{err=e.error};
+ r.onend=()=>{if(!mine())return;count();if(err==='not-allowed'||err==='service-not-allowed'||err==='audio-capture')return vGiveUp(err==='not-allowed'&&!vEver);
+  if(err&&err!=='no-speech'&&err!=='aborted'&&++vFails>5)return vGiveUp();vAgain(err&&err!=='no-speech'?1000:150)};
+ quiet(vEver?25000:8000);
+ try{r.start()}catch(e){if(++vFails>5)vGiveUp();else vAgain(600)}}
+function vGiveUp(denied){vStop();$('vhint').textContent=denied?'The microphone was not allowed. Tap the button again and choose Allow, or use the box':'Listening stopped working here. Tap the button to try again, or use the box and the keyboard mic'}
+function vStart(){vFails=0;vSet(true);vKeepAwake(true);$('vtext').blur();vListen()}
+function vStop(){vSet(false);vDrop();vKeepAwake(false)}
 $('voice').addEventListener('click',()=>{if(vOn)vStop();else vStart()});
 addEventListener('hashchange',()=>{if(vOn&&location.hash!=='#shots'&&location.hash!=='')vStop()});
+document.addEventListener('visibilitychange',()=>{if(!vOn)return;if(document.hidden){vDrop();vKeepAwake(false)}else{vKeepAwake(true);vAgain(300)}});
+$('vtext').addEventListener('focus',()=>{if(vOn)vStop()});
 /* iPhone: count from keyboard dictation (works in every app) */
 const vIOS=/iPhone|iPad|iPod|Android/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||matchMedia('(pointer:coarse)').matches;
 let vDone=0,vDeb;
@@ -76,7 +79,7 @@ function vFromText(){const raw=$('vtext').value;if(raw===vSeen)return;vSeen=raw;
  const said=$('vtext').value.trim().split(/\s+/).slice(-4).join(' ');
  if(!fresh.length){if(said)$('vhint').textContent=`Heard "${said.slice(0,40)}". Say a spot, then in or out. Not caught? Try make or miss`;return}
  vApply(fresh)}
-$('voice').hidden=true;$('vkb').hidden=false;$('vhint').textContent='Tap the box, then the mic under the keyboard. Say a spot like "left corner", then "in" or "out"';
+$('voice').hidden=!vCanListen;$('vkb').hidden=false;$('vhint').textContent=vCanListen?'Tap the button once and put the phone down. Say a spot like "left corner", then "in" or "out"':'Tap the box, then the mic under the keyboard. Say a spot like "left corner", then "in" or "out"';
 for(const ev of ['input','keyup','change','compositionend'])$('vtext').addEventListener(ev,()=>{$('vtext').scrollLeft=$('vtext').scrollWidth;clearTimeout(vDeb);vDeb=setTimeout(vFromText,600)});
 setInterval(()=>{if(document.activeElement===$('vtext'))vFromText()},1500);
 $('vtext').addEventListener('blur',()=>{clearTimeout(vDeb);vFromText()});

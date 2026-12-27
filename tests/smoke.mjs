@@ -111,6 +111,55 @@ try {
     await page.waitForFunction(() => /2 made, 1 missed/.test(document.getElementById('vhint').textContent), null, { timeout: 4000 });
     assert.match(await page.locator('#sname').textContent(), /^Left corner/);
   });
+  await step('hands-free listening starts again by itself on iPhone', async () => {
+    const c = await browser.newContext({ viewport: { width: 390, height: 844 }, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1' });
+    const p = await c.newPage();
+    p.on('pageerror', e => errors.push(e.message));
+    await serve(p);
+    await p.addInitScript(() => {
+      localStorage.setItem('tour-v1', '1'); localStorage.setItem('gate-v1', '{"uid":null,"name":"Test"}'); localStorage.setItem('player-v1', 'Test');
+      window.recs = [];
+      window.SpeechRecognition = window.webkitSpeechRecognition = class {
+        constructor() { window.recs.push(this); }
+        start() { setTimeout(() => this.onstart && this.onstart(), 5); }
+        abort() { this.dead = true; }
+        say(...parts) { this.onresult && this.onresult({ results: parts.map(([t, f]) => Object.assign([{ transcript: t }], { isFinal: f })) }); }
+        end(error) { if (error && this.onerror) this.onerror({ error }); if (this.onend) this.onend(); }
+      };
+    });
+    await p.goto('http://glt.test/');
+    const last = (fn, ...a) => p.evaluate(([f, x]) => window.recs.at(-1)[f](...x), [fn, a]);
+    const rounds = n => p.waitForFunction(k => window.recs.length === k, n, { timeout: 5000 });
+    const frac = t => p.waitForFunction(x => document.getElementById('sfrac').textContent === x, t, { timeout: 4000 });
+    await p.locator('#voice').click();
+    await rounds(1);
+    await last('say', ['left corner in', false]);                          // still being heard: counted once
+    await frac('1 of 1');
+    await last('say', ['left corner in', true]);
+    await last('say', ['left corner in', true], [' out', true]);
+    await frac('1 of 2');
+    await last('end');                                                     // the phone ends the round
+    await rounds(2);
+    await last('say', ['in', true]);                                       // the spot is remembered
+    await frac('2 of 3');
+    await last('say', ['in in', false]);
+    await last('end', 'no-speech');                                        // words still waiting are not lost
+    await rounds(3);
+    await frac('3 of 4');
+    await p.locator('#voice').click();
+    await p.waitForTimeout(400);
+    assert.equal(await p.evaluate(() => window.recs.length), 3, 'kept listening after stop');
+    assert.equal(await p.locator('#voice').getAttribute('aria-pressed'), 'false');
+    await p.locator('#voice').click();
+    await rounds(4);
+    await last('end', 'not-allowed');
+    assert.equal(await p.locator('#voice').getAttribute('aria-pressed'), 'false');
+    await p.waitForTimeout(300);
+    assert.equal(await p.evaluate(() => window.recs.length), 4, 'kept asking for a refused microphone');
+    await p.locator('#voice').scrollIntoViewIfNeeded();
+    await p.screenshot({ path: join(shots, 'hands-free.png') });
+    await c.close();
+  });
   await step('every screen opens at the top', async () => {
     const top = () => page.evaluate(() => Math.round(scrollY));
     for (const [from, to] of [['#settings', '#player'], ['#workouts', '#shots'], ['#player', '#settings']]) {
