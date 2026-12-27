@@ -1,0 +1,49 @@
+/* my player */
+.hright{display:flex;align-items:center;gap:10px;flex:none}
+header>div.wrap{flex-wrap:nowrap}
+@media(max-width:400px){:root:not([data-skin=arena]) header h1{font-size:25px}}
+.avchip{position:relative;width:46px;height:46px;flex:none;border-radius:50%;background:linear-gradient(180deg,#5b8def,#2b4fa3)}
+.avchip img{display:block;width:46px;height:46px;border-radius:50%}
+.avchip i{position:absolute;right:-5px;bottom:-4px;min-width:21px;height:21px;padding:0 5px;border-radius:11px;background:#16803f;color:#fff;font:700 12px/21px var(--font);text-align:center;box-shadow:0 0 0 2px var(--bg)}
+.wallet{display:flex;align-items:baseline;gap:10px;margin-top:10px;color:var(--mute);font-size:14px;text-decoration:none;min-height:30px}
+.wallet b{font:800 22px/1 var(--font-h);color:var(--cash);font-variant-numeric:tabular-nums}
+:root{--cash:light-dark(#147a3c,#3ddc84)}
+.tap{position:relative}
+.payfly{position:absolute;left:25%;top:0;transform:translate(-50%,0);font:800 28px/1 var(--font-h);color:var(--cash);opacity:0;pointer-events:none;text-shadow:0 0 6px var(--card),0 0 6px var(--card)}
+.payfly.go{animation:payfly .9s ease-out}
+@keyframes payfly{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}20%{opacity:1;transform:translate(-50%,-14px) scale(1.1)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-52px)}}
+.playerbox{max-width:760px;margin:0 auto 30px}
+.pdress{position:sticky;top:0;z-index:20;margin:0 -16px;padding:0 16px;background:var(--bg)}
+.pstage{position:relative;margin:0 -16px;padding:12px 16px 0;background:radial-gradient(90% 70% at 50% 45%,#4d7fe6 0%,#23428f 55%,#14244f 100%);color:#fff;overflow:hidden}
+.pstage canvas{display:block;width:100%;height:min(32vh,330px);touch-action:pan-y;cursor:grab}.pstage canvas:active{cursor:grabbing}
+.pinfo{position:absolute;left:16px;top:12px;display:grid;gap:1px;max-width:44%;pointer-events:none}
+.pname2{font-size:17px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.plevel{font-size:13.5px;color:#d5e1ff}
+.pmoney{position:absolute;right:16px;top:12px;font:800 27px/1 var(--font-h);color:#7dffb0;font-variant-numeric:tabular-nums;pointer-events:none}
+.pact{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:62px;margin:0 -16px;padding:8px 16px;background:rgba(6,13,34,.62);font-size:15px}
+.pact b{display:block;font-size:16px;line-height:1.25}.pact small{display:block;color:#c3d2f7;font-size:13.5px}
+.pact button{flex:none;min-height:46px;padding:0 20px;border:0;border-radius:12px;background:#3ddc84;color:#04230f;font-weight:800;font-size:16px}
+.pact button[data-pdo=off]{background:rgba(255,255,255,.18);color:#fff}.pact button:disabled{background:rgba(255,255,255,.16);color:#c3d2f7;cursor:default}
+.pprog{padding:14px 0 16px}.pline{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mute)}.pline b{color:var(--ink)}
+.pxp{height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden}.pxp i{display:block;height:100%;border-radius:5px;background:#22b35f}
+.pstats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:14px}.pstats b{display:block;font:800 22px/1.2 var(--font-h);font-variant-numeric:tabular-nums}.pstats span{color:var(--mute);font-size:13px}
+.pcats{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:10px 16px;scrollbar-width:none}.pcats::-webkit-scrollbar{display:none}
+.pcats button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:15px}
+.pcats button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:10px;margin-top:4px}
+.pitem,.pgrid.small button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:26px 6px 10px;border:2px solid var(--line);border-radius:16px;background:var(--card);text-align:center;overflow:hidden}
+.pgrid.small{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}.pgrid.small button{padding:6px 4px 8px;font-size:13px;font-weight:600}
+.pitem img{width:100px;height:96px;max-width:100%;object-fit:contain}.pgrid.small img{width:84px;height:76px;max-width:100%;object-fit:contain}
+.pitem b{font-size:14px;line-height:1.2;min-height:2.4em;display:grid;place-items:center}.pitem span{font-weight:800;font-size:15px;color:var(--cash)}
+.pitem.far span{color:var(--mute)}.pitem.on span{color:var(--ink)}
+.pitem em{position:absolute;left:0;right:0;top:0;font-style:normal;font-weight:700;font-size:12px;line-height:22px;background:color-mix(in srgb,var(--tier) 20%,var(--card));color:color-mix(in srgb,var(--tier) 55%,var(--ink))}
+.t-basic{--tier:#8d939d}.t-popular{--tier:#2f7de0}.t-rare{--tier:#9a4be8}.t-legend{--tier:#e0a010}
+.pitem.t-legend{background:linear-gradient(180deg,color-mix(in srgb,#ffcf4a 22%,var(--card)),var(--card) 70%)}
+.pitem.try,.pgrid.small button[aria-pressed=true]{border-color:var(--accent)}.pitem.on{border-color:#22b35f}
+#pshop h3{font-size:16px;margin:18px 0 8px}.pfree{margin:4px 0 0;color:var(--mute);font-size:14px}
+.pdots{display:flex;flex-wrap:wrap;gap:8px}.pdots button{width:46px;height:46px;padding:4px;border-radius:50%;border:2px solid transparent;background:none}.pdots i{display:block;width:100%;height:100%;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(128,128,128,.4)}.pdots button[aria-pressed=true]{border-color:var(--accent)}
+.pnum{width:96px;min-height:48px;text-align:center;font:800 22px var(--font);border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.ppay{margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}.ppay h2{font-size:20px}
+.ppays{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}.ppays b{display:block;font:800 26px/1.1 var(--font-h);color:var(--cash)}.ppays span{font-size:13px;color:var(--mute)}
+.tplayer{display:flex;align-items:center;justify-content:center;gap:18px;width:100%;padding:12px;border-radius:22px;background:radial-gradient(90% 80% at 32% 50%,#4d7fe6,#1c3475)}
+.tplayer img{width:150px;height:210px}.tplayer>div{display:grid;gap:6px;text-align:left;color:#d5e1ff;font-size:14px}.tplayer b{display:block;font:800 22px/1.1 var(--font-h);color:#7dffb0}
+@media(min-width:800px){.pstage{border-radius:0 0 20px 20px}}

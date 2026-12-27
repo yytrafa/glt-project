@@ -67,16 +67,13 @@
 :root[data-skin=arena] #tbar.rest{background:linear-gradient(180deg,#1d3b7c,#132a5c)}
 :root[data-skin=arena] #tbar.done{background:linear-gradient(180deg,#c98a16,#8a5c08)}
 :root[data-skin=arena] #tbar .ttime{font-family:var(--font-h);font-weight:800}
-/* build, badges, settings */
+/* build, settings */
 :root[data-skin=arena] .wiz{background:var(--card);border-radius:24px}
 :root[data-skin=arena] .wiz h2{font-size:28px}
 :root[data-skin=arena] .wizopts button{background:var(--bg);border-color:var(--line);border-radius:16px}
 :root[data-skin=arena] .wizopts button:hover,:root[data-skin=arena] .wizopts button[aria-pressed=true]{border-color:var(--accent)}
 :root[data-skin=arena] .wizdots i.on{background:var(--accent)}
-:root[data-skin=arena] .bhead{background:linear-gradient(180deg,#081127,#0b1734);border-color:#1f3260}
-:root[data-skin=arena] .bcount b{font-family:var(--font-h);font-weight:800}
-:root[data-skin=arena] .badge,:root[data-skin=arena] .bm,:root[data-skin=arena] .sset{background:var(--card);border-radius:20px}
-:root[data-skin=arena] .bprog i{background:var(--accent)}
+:root[data-skin=arena] .sset{background:var(--card);border-radius:20px}
 :root[data-skin=arena] .btoast{background:#081127;border-color:color-mix(in srgb,var(--go) 50%,#1f3260)}
 :root[data-skin=arena] .sopts button{background:var(--bg)}
 :root[data-skin=arena] .cloudnote{background:var(--card)}
@@ -151,7 +148,6 @@ body.gated{overflow:hidden}
 .ttimer svg{width:90px;height:90px;display:block;margin:0 auto}
 .tq{font:800 22px var(--font-h)}.topts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .tbtnw{background:var(--ink);color:var(--bg);border-radius:14px;padding:13px;font-weight:800}
-.tbadges{grid-template-columns:repeat(3,1fr);font-size:44px}.tbadges span{display:grid;gap:6px;justify-items:center}.tbadges i{font-style:normal;font-size:13px;font-weight:700;color:var(--mute)}
 .sguide{min-height:48px;padding:0 18px;border-radius:14px;border:0;background:var(--go);color:var(--go-ink,#04230f);font:700 16px var(--font);cursor:pointer}
 
 .tstats{gap:10px;padding:14px}.tkpis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tkpis span{display:grid;font-size:12px;color:var(--mute);font-weight:600}.tkpis b{font:800 24px var(--font-h);color:var(--ink)}

@@ -98,9 +98,7 @@ try {
     }
     assert.ok(await page.locator('#prog .ex').count() > 0);
   });
-  await step('badges and settings', async () => {
-    await go('#badges');
-    assert.ok((await page.locator('#badgebox').textContent()).length > 50);
+  await step('settings', async () => {
     await go('#settings');
     await page.locator('[data-skin-set="arena"]').click();
     assert.equal(await page.locator('html').getAttribute('data-skin'), 'arena');
@@ -115,7 +113,7 @@ try {
   });
   await step('every screen opens at the top', async () => {
     const top = () => page.evaluate(() => Math.round(scrollY));
-    for (const [from, to] of [['#settings', '#badges'], ['#workouts', '#shots'], ['#badges', '#settings']]) {
+    for (const [from, to] of [['#settings', '#player'], ['#workouts', '#shots'], ['#player', '#settings']]) {
       await go(from);
       await page.evaluate(() => scrollTo(0, 500));
       assert.ok(await top() > 0, `${from} did not scroll`);
@@ -178,6 +176,48 @@ try {
     await page.locator('#gsubmit').click();
     await synced();
     assert.equal(await sfrac(), '6 of 11');
+  });
+  await step('makes pay, clothes cost, and the balance is always right', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const p = await ctx.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', e => errors.push(e.message)); await serve(p);
+    // 100 threes, 50 midrange, 30 free throws, 20 in the paint: 500 + 150 + 60 + 20
+    await p.addInitScript(() => { window.osc = 0; const o = AudioContext.prototype.createOscillator; AudioContext.prototype.createOscillator = function () { window.osc++; return o.call(this); };
+      if (!localStorage.getItem('player-v1')) for (const [k, v] of Object.entries({ 'tour-v1': '1', 'gate-v1': '{"uid":null,"name":"demo"}', 'player-v1': 'demo', 'shot-tracker-v1:demo': JSON.stringify({ '2026-01-02': { shots: { t3: { m: 100, a: 150 }, wml: { m: 50, a: 90 }, ft: { m: 30, a: 40 }, pl: { m: 20, a: 25 } } } }) })) localStorage.setItem(k, v); });
+    const cash = async () => { await p.waitForTimeout(40); return Number((await p.locator('#wallet b').textContent()).replace(/\D/g, '')); }, show = async h => { await p.evaluate(x => { location.hash = x; }, h); await p.waitForTimeout(120); };
+    await p.goto('http://glt.test/'); await p.waitForTimeout(200);
+    assert.equal(await cash(), 730);
+    for (const [spot, pay] of [['c3l', 5], ['tm', 3], ['ft', 2], ['pr', 1]]) {
+      const before = await cash(); await p.locator(`.spot[data-id="${spot}"]`).click(); await p.locator('#hit').click();
+      assert.equal(await cash() - before, pay, spot); assert.equal(await p.locator('#payfly').textContent(), '+$' + pay);
+      await p.locator('#miss').click(); assert.equal(await cash() - before, pay, 'a miss changed the money');
+      await p.locator('#undo').click(); await p.locator('#undo').click(); assert.equal(await cash(), before, 'undo kept the money');
+    }
+    assert.ok(await p.evaluate(() => window.osc) > 0, 'no sound');
+    await show('#settings'); await p.locator('[data-set="shot"][data-v="0"]').click(); await show('#shots');
+    const n = await p.evaluate(() => window.osc); await p.locator('#hit').click(); await p.locator('#undo').click(); assert.equal(await p.evaluate(() => window.osc), n, 'sound is off but played');
+    await show('#badges'); assert.ok(await p.locator('#playerbox').isVisible(), 'the old badges link is dead');
+    await p.locator('[data-item="top-galaxy"]').click(); assert.ok(await p.locator('[data-pdo="buy"]').isDisabled(), 'can buy without money');
+    await p.locator('[data-item="top-green"]').click(); await p.locator('[data-pdo="buy"]').click();
+    assert.equal(await p.locator('#pmoney').textContent(), '$380'); await p.waitForTimeout(200);
+    await p.locator('[data-pcat="look"]').click(); await p.locator('[data-look="hair"][data-v="afro"]').click();
+    await p.locator('#pnum').fill('7'); await p.locator('#pnum').blur();
+    await p.reload(); await p.waitForTimeout(200);
+    const saved = () => p.evaluate(() => { const k = Object.keys(localStorage).filter(x => x.startsWith('avatar-v1:acct')).concat('avatar-v1:demo')[0], v = JSON.parse(localStorage.getItem(k)); return [k.includes('acct'), v.own, v.wear, v.look.hair, v.look.num]; });
+    assert.deepEqual(await saved(), [false, { 'top-green': 350 }, { top: 'top-green' }, 'afro', 7]); assert.equal(await p.locator('#pmoney').textContent(), '$380');
+    for (const c of ['tops', 'bottoms', 'shoes', 'head', 'extras', 'balls', 'look']) { await p.locator(`[data-pcat="${c}"]`).click(); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), c); assert.ok(await p.locator('#pshop img').count() > 3, c); }
+    await p.locator('[data-pcat="tops"]').click(); await p.waitForTimeout(100); await p.screenshot({ path: join(shots, 'player.png') });
+    // into an email account, then the same account on an empty device
+    await show('#settings'); await p.locator('#asignin').click(); await p.locator('#gnick').fill('Dana'); await p.locator('#gemail').fill('dana@example.com'); await p.locator('#gpass').fill('123456');
+    await p.locator('#gsubmit').click(); await p.locator('#gcarry').click();
+    await p.waitForFunction(() => { const k = Object.keys(JSON.parse(localStorage.getItem('fake-fb')).docs).join(); return k.includes('/meta/avatar') && k.includes('/sessions/'); });
+    assert.deepEqual(await saved(), [true, { 'top-green': 350 }, { top: 'top-green' }, 'afro', 7]); assert.equal(await cash(), 380);
+    await p.evaluate(() => { for (const k of Object.keys(localStorage)) if (/^(avatar|shot-tracker)-v1:/.test(k)) localStorage.removeItem(k); });
+    await p.reload(); await p.waitForFunction(() => document.querySelector('#wallet b').textContent === '$380');
+    assert.deepEqual(await saved(), [true, { 'top-green': 350 }, { top: 'top-green' }, 'afro', 7]);
+    // the shots that paid for it are deleted: the clothes stay, the balance stops at zero
+    await show('#shots'); for (let i = 0; i < 2; i++) await p.locator('#hist [data-del]').first().click();
+    assert.equal(await cash(), 0); await show('#player'); assert.match(await p.locator('[data-item="top-green"]').textContent(), /Wearing/);
+    await ctx.close();
   });
   await step('inside Claude: Claude sign-in or guest, no email form', async () => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });

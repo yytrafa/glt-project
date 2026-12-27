@@ -14,12 +14,12 @@ function stkHit(id){const snap=JSON.stringify(STK);const before=STK.best;
  if(STK.cs>(STK.spots[id]||0))STK.spots[id]=STK.cs;
  if(STK.cur>STK.best){STK.best=STK.cur;STK.bestSpot=id;STK.bestDate=today();
   if(before>=3&&STK.told<STK.cur&&STK.cur===before+1){STK.told=STK.cur;const sp=SPOTS.find(s=>s.id===id);
-   btoast({n:`New record: ${STK.cur} in a row`,d:`Your longest streak of makes, last one from ${sp?sp.n.toLowerCase():'the court'}`,g:'flame',t:'gold'},1,'Streak record')}}
+   btoast('Streak record',`New record: ${STK.cur} in a row`,`Your longest streak of makes, last one from ${sp?sp.n.toLowerCase():'the court'}`)}}
  stkSave();return snap}
 function stkMiss(){const snap=JSON.stringify(STK);STK.cur=0;STK.cs=0;STK.told=0;stkSave();return snap}
 function drawStreak(){const e=$('streak');if(!e)return;
  const sb=sel&&STK.spots[sel]||0,on=STK.cur>0;
  e.className='streak'+(STK.cur>=5?' hot':on?' on':'');
  e.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.6 1.4-4 2.6-5.4.3 1.8 1.1 2.8 2.2 3.2C11 8.6 11.2 5.8 12 3z"/></svg><span><b>${STK.cur}</b> in a row</span><small>Record ${STK.best}${sel?` · this spot ${sb}`:''}</small>`}
-$('hit').addEventListener('click',()=>{if(!sel)return;add(sel,1,1);const sk=stkHit(sel);undo.push({d:today(),id:sel,m:1,a:1,sk});render();flash(STK.cur>=3?`Make logged · ${STK.cur} in a row`:'Make logged')});
-$('miss').addEventListener('click',()=>{if(!sel)return;add(sel,0,1);const sk=stkMiss();undo.push({d:today(),id:sel,m:0,a:1,sk});render();flash('Miss logged')});
+$('hit').addEventListener('click',()=>{if(!sel)return;add(sel,1,1);const sk=stkHit(sel);undo.push({d:today(),id:sel,m:1,a:1,sk});render();shotFx(sel,1,1);flash(STK.cur>=3?`Make logged · ${STK.cur} in a row`:'Make logged')});
+$('miss').addEventListener('click',()=>{if(!sel)return;add(sel,0,1);const sk=stkMiss();undo.push({d:today(),id:sel,m:0,a:1,sk});render();shotFx(sel,0,1);flash('Miss logged')});
