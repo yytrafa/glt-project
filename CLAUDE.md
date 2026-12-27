@@ -25,6 +25,8 @@ Do the git steps yourself; don't make the users type git commands.
 5. Merge only after CI is green and the user says to merge. Never push to `main` directly and never force-push a shared branch.
 6. On a merge conflict, keep both people's intent. If they contradict, ask.
 
+To let someone try a change on a real phone before it is merged, point the branch `trial` at it and run the `pages` workflow on `main`: `scripts/trial.mjs` puts it at https://yytrafa.github.io/glt-project/try/ with its own storage and no accounts. Delete the branch when the trial is over.
+
 Only Rafael's account can publish (`/publish`), always from an up-to-date `main`. Don't edit the live artifact any other way, or the repo and the app drift apart.
 
 The standalone website, https://yytrafa.github.io/glt-project/, is separate from the artifact: `.github/workflows/pages.yml` publishes it on every merge to `main`. `window.claude` doesn't exist there; players sign in with email through Firebase (project `glt-app-68c4f`), or join as a guest and stay on their device. Rules are in `firestore.rules`; publishing them is a manual step in the Firebase console.
