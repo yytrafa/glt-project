@@ -119,6 +119,7 @@ try {
     await p.addInitScript(() => {
       localStorage.setItem('tour-v1', '1'); localStorage.setItem('gate-v1', '{"uid":null,"name":"Test"}'); localStorage.setItem('player-v1', 'Test');
       window.recs = [];
+      Object.defineProperty(navigator, 'audioSession', { value: { type: 'auto' } });
       window.SpeechRecognition = window.webkitSpeechRecognition = class {
         constructor() { window.recs.push(this); }
         start() { setTimeout(() => this.onstart && this.onstart(), 5); }
@@ -134,6 +135,7 @@ try {
     await p.locator('#voice').click();
     await rounds(1);
     assert.ok(await p.locator('#vkb').isHidden(), 'the keyboard box shows next to the listen button');
+    assert.equal(await p.evaluate(() => navigator.audioSession.type), 'auto', 'a sound mode without a microphone while listening');
     await p.locator('.entry').screenshot({ path: join(shots, 'hands-free-on.png') });
     await last('say', ['left corner in', false]);                          // still being heard: counted once
     await frac('1 of 1');
@@ -151,6 +153,7 @@ try {
     await p.locator('#voice').click();
     await p.waitForTimeout(400);
     assert.equal(await p.evaluate(() => window.recs.length), 3, 'kept listening after stop');
+    assert.equal(await p.evaluate(() => navigator.audioSession.type), 'ambient');
     assert.equal(await p.locator('#voice').getAttribute('aria-pressed'), 'false');
     await p.locator('#voice').click();
     await rounds(4);

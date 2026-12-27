@@ -50,6 +50,8 @@ const vCanListen=!!VSR&&vIsIOS&&(navigator.standalone===true||/Safari\//.test(na
 function vBox(on){$('vkb').hidden=!on;$('vhow').hidden=!on}
 let vRound=0,vHeard=false,vAgainT,vQuietT,vFails=0,vEver=false,vWake=null;
 function vKeepAwake(on){try{if(!on){vWake&&vWake.release();vWake=null}else if(!vWake)navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>{if(!vOn||vWake)return w.release();vWake=w;w.addEventListener('release',()=>{if(vWake===w)vWake=null})}).catch(()=>{})}catch(e){}}
+// the app's sounds use a mode that plays along with music but has no microphone; while listening the phone picks one that has both
+function vMicMode(on){try{if(navigator.audioSession)navigator.audioSession.type=on?'auto':'ambient'}catch(e){}}
 function vDrop(){vRound++;clearTimeout(vAgainT);clearTimeout(vQuietT);const r=vRec;vRec=null;if(r){r.onstart=r.onresult=r.onerror=r.onend=null;try{r.abort()}catch(e){}}}
 function vAgain(ms){clearTimeout(vAgainT);vAgainT=setTimeout(vListen,ms)}
 function vListen(){
@@ -69,8 +71,8 @@ function vListen(){
  quiet(vEver?25000:8000);
  try{r.start()}catch(e){if(++vFails>5)vGiveUp();else vAgain(600)}}
 function vGiveUp(denied){vStop();vBox(true);$('vhint').classList.add('err');$('vhint').textContent=denied?'The microphone was not allowed. Tap the button again and choose Allow, or use the box':'Listening stopped working here. Tap the button to try again, or use the box and the keyboard mic'}
-function vStart(){vFails=0;vSet(true);vKeepAwake(true);$('vtext').blur();vListen()}
-function vStop(){vSet(false);vDrop();vKeepAwake(false)}
+function vStart(){vFails=0;vMicMode(true);vSet(true);vKeepAwake(true);$('vtext').blur();vListen()}
+function vStop(){vSet(false);vDrop();vMicMode(false);vKeepAwake(false)}
 $('voice').addEventListener('click',()=>{if(vOn)vStop();else vStart()});
 addEventListener('hashchange',()=>{if(vOn&&location.hash!=='#shots'&&location.hash!=='')vStop()});
 document.addEventListener('visibilitychange',()=>{if(!vOn)return;if(document.hidden){vDrop();vKeepAwake(false)}else{vKeepAwake(true);vAgain(300)}});
