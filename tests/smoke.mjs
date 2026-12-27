@@ -124,7 +124,7 @@ try {
         constructor() { window.recs.push(this); }
         start() { setTimeout(() => this.onstart && this.onstart(), 5); }
         abort() { this.dead = true; }
-        say(...parts) { this.onresult && this.onresult({ results: parts.map(([t, f]) => Object.assign([{ transcript: t }], { isFinal: f })) }); }
+        say(...parts) { this.onresult && this.onresult({ results: parts.map(([t, f]) => Object.assign([].concat(t).map(transcript => ({ transcript })), { isFinal: f })) }); }
         end(error) { if (error && this.onerror) this.onerror({ error }); if (this.onend) this.onend(); }
       };
     });
@@ -135,7 +135,7 @@ try {
     await p.locator('#voice').click();
     await rounds(1);
     assert.ok(await p.locator('#vkb').isHidden(), 'the keyboard box shows next to the listen button');
-    assert.equal(await p.evaluate(() => navigator.audioSession.type), 'auto', 'a sound mode without a microphone while listening');
+    assert.equal(await p.evaluate(() => navigator.audioSession.type), 'play-and-record', 'a sound mode without a microphone while listening');
     await p.locator('.entry').screenshot({ path: join(shots, 'hands-free-on.png') });
     await last('say', ['left corner in', false]);                          // still being heard: counted once
     await frac('1 of 1');
@@ -150,17 +150,34 @@ try {
     await last('end', 'no-speech');                                        // words still waiting are not lost
     await rounds(3);
     await frac('3 of 4');
+    const talk = [["I'm in the gym and nice pass he was running today", 'in'], true], guess = [['hello', 'in'], true];
+    await last('say', ['in', false]);                                      // heard wrong at first: the shot is corrected, not added
+    await frac('4 of 5');
+    await last('say', ['out', true]);
+    await frac('3 of 5');
+    await last('say', ['out', true], talk);                                // talk is not a shot
+    await last('say', ['out', true], talk, guess);                         // the phone's second guess is
+    await frac('4 of 6');
+    await last('say', ['out', true], talk, guess, ['and', true]);          // and so is a lone sound-alike
+    await frac('5 of 7');
+    await p.locator('.spot[data-id="ft"]').click();                        // a tap on another spot: what was said before stays there
+    await last('say', ['out', true], talk, guess, ['and', true], ['in out', true]);
+    await frac('1 of 2');
+    await p.locator('.spot[data-id="c3l"]').click();
+    await frac('5 of 7');
+    await last('end', 'audio-capture');                                    // a call took the microphone: listen again
+    await rounds(4);
     await p.locator('#voice').click();
     await p.waitForTimeout(400);
-    assert.equal(await p.evaluate(() => window.recs.length), 3, 'kept listening after stop');
+    assert.equal(await p.evaluate(() => window.recs.length), 4, 'kept listening after stop');
     assert.equal(await p.evaluate(() => navigator.audioSession.type), 'ambient');
     assert.equal(await p.locator('#voice').getAttribute('aria-pressed'), 'false');
     await p.locator('#voice').click();
-    await rounds(4);
+    await rounds(5);
     await last('end', 'not-allowed');
     assert.equal(await p.locator('#voice').getAttribute('aria-pressed'), 'false');
     await p.waitForTimeout(300);
-    assert.equal(await p.evaluate(() => window.recs.length), 4, 'kept asking for a refused microphone');
+    assert.equal(await p.evaluate(() => window.recs.length), 5, 'kept asking for a refused microphone');
     assert.ok(await p.locator('#vtext').isVisible(), 'no keyboard box after listening failed');
     assert.ok(await p.locator('#vhint').isVisible(), 'does not say why listening stopped');
     await p.locator('#voice').scrollIntoViewIfNeeded();
