@@ -331,6 +331,12 @@ try {
     await A.locator('#prog [data-ex]').first().click(); await ticks(1);
     await A.locator('#prog [data-ex]').first().click(); await ticks(0);
     await A.waitForTimeout(1700); await ticks(0);
+    // an older record never replaces a better one, and clothes bought on one device are paid for on the other
+    for (const p of both) await p.evaluate(() => { location.hash = '#shots'; });
+    for (let i = 0; i < 8; i++) await B.locator('#hit').click(); await A.waitForFunction(() => /"best":9/.test(localStorage.getItem('fake-fb')));
+    await A.locator('#hit').click(); await A.waitForTimeout(1000); assert.equal((await cloud('streaks')).best, 9, 'the record was lost');
+    await B.evaluate(() => { location.hash = '#player'; }); await B.locator('[data-item="top-black"]').click(); await B.locator('[data-pdo="buy"]').click(); await B.waitForFunction(() => localStorage.getItem('fake-fb').includes('top-black'));
+    const left = await B.locator('#pmoney').textContent(); await A.evaluate(() => { location.hash = '#player'; }); await A.waitForFunction(x => document.querySelector('#pmoney')?.textContent === x, left);
     await c.close();
   });
   await step('inside Claude: Claude sign-in or guest, no email form', async () => {

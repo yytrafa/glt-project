@@ -102,7 +102,7 @@ $('addset').addEventListener('click',()=>{
 });
 $('undo').addEventListener('click',()=>{const u=undo.pop();if(!u)return;
  const v=sessions[u.d];const x=v&&v.shots[u.id];if(x){x.m-=u.m;x.a-=u.a;if(x.a<=0)delete v.shots[u.id];if(!Object.keys(v.shots).length)delete sessions[u.d];persist(u.d)}
- if(u.sk){try{STK=JSON.parse(u.sk)}catch(e){}stkSave()}
+ if(u.sk){const was=STK;try{STK=JSON.parse(u.sk)}catch(e){}stkSave(was)}
  render();flash('Last entry undone')});
 document.querySelector('.range').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;range=b.dataset.r;render()});
 $('bars').addEventListener('click',e=>{const b=e.target.closest('.bar');if(!b)return;sel=b.dataset.id;render();document.querySelector('.courtbox').scrollIntoView({behavior:'smooth',block:'start'})});

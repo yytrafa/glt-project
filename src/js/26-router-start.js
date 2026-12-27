@@ -13,7 +13,7 @@ function route(){
  const cu=pp&&pp.id==='custom';$('backlink').href=cu?'#build':'#workouts';
  $('backlink').textContent=cu?'← Build another workout':'← All workouts';
  $('wfoot').hidden=h==='#build';
- if(sts)drawSettings();else if(ply)drawPlayer();else if(w)wrender();else drawTrend();
+ if(sts)drawSettings();else if(ply){drawPlayer();avSync()}else if(w)wrender();else drawTrend();
  if(route.last!==h){const moved=route.last!==undefined;route.last=h;if(w||moved)scrollTo(0,0)}
 }
 addEventListener('hashchange',route);
