@@ -134,12 +134,13 @@ let AVTRY=null;                                                     // item bein
 const avImgs=new Map();
 function wearing(tryId){const w={};for(const s of PSLOTS){const i=itemOf(AV.wear[s]);if(i)w[s]=i.s}const t=itemOf(tryId);if(t)w[t.slot]=t.s;return w}
 const sleeved=()=>{const t=itemOf(AV.wear.top);return !!t&&t.s.sleeve==='long'};
+const puffed=()=>{const t=itemOf(AV.wear.top);return !!t&&!!t.s.puff};        // a puffer jacket has no room for a chain
 const VIEWS={full:[3.02,7.1],face:[4.75,2.35],top:[3.05,3.1],bottom:[1.35,3],shoes:[.62,2.1],head:[5.15,2.7],arms:[2.8,3],neck:[3.4,2.5],back:[2.7,4.6],ball:[1.65,1.7]};
 function avImg(view,w,h,o){o=o||{};const key=[view,w,h,o.item,o.yaw,o.look&&JSON.stringify(o.look)].join('|');if(avImgs.has(key))return avImgs.get(key);
  const c=document.createElement('canvas'),k=2;c.width=w*k;c.height=h*k;const [y,span]=VIEWS[view];
  const it=itemOf(o.item),yaw=o.yaw??(it&&(it.slot==='back'||it.id==='head-flip')?Math.PI-.55:it&&it.id==='arm-black'||it&&it.id==='arm-fire'?.6:-.42);
  const scale=h*k/span,f=c.getContext('2d');let cx=w*k/2;if(view==='ball')cx-=1.5*Math.cos(yaw)*scale;if(view==='arms')cx+=1.05*scale;
- const on=wearing(o.item);if(view==='arms'&&sleeved())on.top=itemOf('top-practice').s;   // long sleeves would hide it
+ const on=wearing(o.item);if(view==='arms'&&sleeved()||view==='neck'&&puffed())on.top=itemOf('top-practice').s;   // the jacket would hide it
  pfDraw(f,pfParts({...AV.look,...o.look},on),{yaw,pitch:.14,scale,cx,cy:h*k/2,y});
  const u=c.toDataURL();avImgs.set(key,u);return u}
 try{document.fonts.load('800 20px "Barlow Condensed"').then(()=>avImgs.clear()).catch(()=>{})}catch(e){}
@@ -192,13 +193,14 @@ function drawShop(){
 const worn=i=>AV.wear[i.slot]===i.id||(i.p===0&&!AV.wear[i.slot]);
 function drawBar(){const i=itemOf(AVTRY),e=$('pact');if(!i){e.innerHTML='<span>Tap clothes to try them on</span>';return}
  const need=i.p-money(),o=owns(i),on=worn(i);
- e.innerHTML=`<span><b>${i.n}</b><small>${i.slot==='arms'&&sleeved()?'Hidden under your long sleeves':o?'Yours':need>0?`${usd(need)} more to go`:'Trying it on'}</small></span>${on?(i.p?'<button type="button" data-pdo="off">Take off</button>':''):o?'<button type="button" data-pdo="wear">Wear</button>':`<button type="button" data-pdo="buy" ${need>0?'disabled':''}>Buy ${usd(i.p)}</button>`}`}
+ e.innerHTML=`<span><b>${i.n}</b><small>${i.slot==='arms'&&sleeved()?'Hidden under your long sleeves':i.slot==='neck'&&puffed()?'Hidden under your puffer jacket':o?'Yours':need>0?`${usd(need)} more to go`:'Trying it on'}</small></span>${on?(i.p?'<button type="button" data-pdo="off">Take off</button>':''):o?'<button type="button" data-pdo="wear">Wear</button>':`<button type="button" data-pdo="buy" ${need>0?'disabled':''}>Buy ${usd(i.p)}</button>`}`}
 function avRefresh(){drawShop();if(!prunning)drawStage(performance.now())}
+let pdoAt=-1e3;                                                        // the button changes under the finger: a fast double tap on Buy must not also take it off
 $('v-player').addEventListener('click',ev=>{const q=s=>ev.target.closest(s);let b;
  if(b=q('[data-pcat]')){pcat=b.dataset.pcat;AVTRY=null;const y=$('playerbox').querySelector('.pprog').getBoundingClientRect().bottom+scrollY;avRefresh();if(scrollY>y)scrollTo(0,y);return}
  if(b=q('[data-look]')){const k=b.dataset.look;AV.look[k]=k==='skin'||k==='hairc'?+b.dataset.v:b.dataset.v;avSave();avRefresh();return}
  if(b=q('[data-item]')){const i=itemOf(b.dataset.item);AVTRY=AVTRY===i.id?null:i.id;pyaw=i.slot==='back'||i.id==='head-flip'?Math.PI-.5:-.4;avRefresh();return}
- if(b=q('[data-pdo]')){const i=itemOf(AVTRY),d=b.dataset.pdo;if(!i)return;
+ if(b=q('[data-pdo]')){const i=itemOf(AVTRY),d=b.dataset.pdo;if(!i||ev.timeStamp-pdoAt<500)return;pdoAt=ev.timeStamp;
   if(d==='off')delete AV.wear[i.slot];
   else{if(d==='buy'){if(owns(i)||i.p>money())return;AV.own[i.id]=i.p;shotSound(1);if(i.slot!=='back'){pspin=-Math.PI*2}pjoy=performance.now()+1700}AV.wear[i.slot]=i.id}
   avSave();avRefresh()}});

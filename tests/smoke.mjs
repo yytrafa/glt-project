@@ -285,6 +285,17 @@ try {
     await say('top of the key midrange out'); assert.deepEqual(await spots(), { wml: 1, t3: 1, tm: 1 });
     await c.close();
   });
+  await step('a fast double tap on Buy wears the clothes, a hidden chain says so', async () => {
+    const c = await browser.newContext({ viewport: { width: 390, height: 844 } }), p = await c.newPage(); p.on('pageerror', e => errors.push(e.message)); await serve(p);
+    await p.addInitScript(() => { for (const [k, v] of Object.entries({ 'tour-v1': '1', 'gate-v1': '{"uid":null,"name":"demo"}', 'player-v1': 'demo', 'shot-tracker-v1:demo': '{"2026-01-02":{"shots":{"t3":{"m":190,"a":200}}}}' })) localStorage.setItem(k, v); });
+    await p.goto('http://glt.test/#player');
+    await p.locator('[data-item="top-puffer"]').click(); await p.locator('[data-pdo="buy"]').dblclick();
+    assert.equal(await p.locator('#pmoney').textContent(), '$0', 'exactly enough money was not enough');
+    assert.match(await p.locator('[data-item="top-puffer"]').textContent(), /Wearing/);
+    await p.locator('[data-pcat="extras"]').click(); await p.locator('[data-item="neck-gold"]').click();
+    assert.match(await p.locator('#pact').textContent(), /Hidden under your puffer jacket/);
+    await c.close();
+  });
   await step('inside Claude: Claude sign-in or guest, no email form', async () => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const p = await ctx.newPage();
