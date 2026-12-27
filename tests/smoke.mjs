@@ -271,6 +271,19 @@ try {
     assert.equal(await cash(), 0); await show('#player'); assert.match(await p.locator('[data-item="top-green"]').textContent(), /Wearing/);
     await ctx.close();
   });
+  await step('midrange spots by voice, also when the phone hears the words one by one', async () => {
+    const c = await browser.newContext({ viewport: { width: 390, height: 844 } }), p = await c.newPage(); p.on('pageerror', e => errors.push(e.message)); await serve(p);
+    await p.addInitScript(() => { localStorage.setItem('tour-v1', '1'); localStorage.setItem('gate-v1', '{"uid":null,"name":"Test"}'); localStorage.setItem('player-v1', 'Test');
+      Object.defineProperty(navigator, 'userAgent', { value: 'iPhone Safari/604.1' });
+      window.SpeechRecognition = window.webkitSpeechRecognition = class { constructor() { window.rec = this; } start() { setTimeout(() => this.onstart?.(), 5); } abort() {} }; });
+    await p.goto('http://glt.test/'); await p.locator('#voice').click();
+    const said = [], spots = () => p.evaluate(() => Object.fromEntries(Object.values(JSON.parse(localStorage.getItem('shot-tracker-v1:Test') || '{}')).flatMap(d => Object.entries(d.shots).map(([k, v]) => [k, v.a]))));
+    const say = (t, more) => { if (more) said.pop(); said.push(t); return p.evaluate(t => window.rec.onresult({ results: [Object.assign([{ transcript: t }], { isFinal: true })] }), said.join(' ')); };
+    await say('left wing'); await say('left wing midrange in', true); assert.deepEqual(await spots(), { wml: 1 });
+    await say('top in'); assert.deepEqual(await spots(), { wml: 1, t3: 1 }, 'the "midrange" of the last spot was used again');
+    await say('top of the key midrange out'); assert.deepEqual(await spots(), { wml: 1, t3: 1, tm: 1 });
+    await c.close();
+  });
   await step('inside Claude: Claude sign-in or guest, no email form', async () => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const p = await ctx.newPage();

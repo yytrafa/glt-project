@@ -11,7 +11,7 @@ const VMID=['mid','midrange','middle','מיד','מידריינג','בינוני'
 /* what dictation often writes instead of a spot name; the loose ones count only right after "left" or "right" */
 const VFIX={lefts:'left',lift:'left',rights:'right',write:'right',rite:'right',corners:'corner',korner:'corner',coroner:'corner',wings:'wing',slots:'slot',blocks:'block',vaseline:'baseline',baselines:'baseline',freethrow:'free throw',freethrows:'free throw'};
 const VLOOSE={quarter:'corner',owner:'corner',win:'wing',ring:'wing',king:'wing',swing:'wing',when:'wing',slut:'slot',lot:'slot',blog:'block',black:'block',bass:'baseline'};
-function vWords(text){const t=String(text).toLowerCase().normalize('NFKD').replace(/\p{M}/gu,'').normalize('NFC').replace(/-/g,' ').replace(/[^\p{L}\p{N}\s']/gu,' ').replace(/\b(base|bass) line\b/g,'baseline').replace(/\bair balls?\b/g,'airball').replace(/\b(free|three|3) (through|threw|flow|throws?)\b/g,'free throw');
+function vWords(text){const t=String(text).toLowerCase().normalize('NFKD').replace(/\p{M}/gu,'').normalize('NFC').replace(/-/g,' ').replace(/[^\p{L}\p{N}\s']/gu,' ').replace(/\b(base|bass) line\b/g,'baseline').replace(/\bair balls?\b/g,'airball').replace(/\b(free|three|3) (through|threw|flow|throws?)\b/g,'free throw').replace(/\btop of the key\b/g,'top');
  const w=[];for(const x of t.split(/\s+/).filter(Boolean)){
   if(/^(?:in|out|make|miss){2,}$/.test(x)){w.push(...x.match(/in|out|make|miss/g));continue}
   const y=VSIDE[w[w.length-1]]&&VLOOSE[x]||(['write','rite','lift'].includes(x)?x:VFIX[x]||x);w.push(...y.split(' '))}
@@ -20,7 +20,9 @@ function vParse(text){const w=vWords(text);const out=[];
  for(let i=0;i<w.length;i++){const x=w[i];
   if((x==='free'&&/^throws?$/.test(w[i+1]||''))||x==='עונשין'||(x==='foul'&&w[i+1]==='line')){out.push({spot:'ft'});if(x!=='עונשין')i++;continue}
   const pl=VPLACE[x];
-  if(pl){const near=w.slice(Math.max(0,i-2),i+3);const side=near.map(y=>VSIDE[y]).find(Boolean);const mid=near.some(y=>VMID.includes(y));let id=null;
+  if(pl){const near=w.slice(Math.max(0,i-2),i+3);const side=near.map(y=>VSIDE[y]).find(Boolean);let id=null;
+   // "mid" belongs to this spot only if no make or miss was said in between
+   const shot=y=>VWORDS.made.includes(y)||VWORDS.miss.includes(y),isMid=s=>{for(let j=i+s;j>=0&&j<w.length&&Math.abs(j-i)<3&&!shot(w[j]);j+=s)if(VMID.includes(w[j]))return true;return false},mid=isMid(-1)||isMid(1);
    if(pl==='t')id=mid?'tm':'t3';
    else if(side){id={c:'c3',w:mid?'wm':'w3',s:'s3',b:'bm',p:'p',e:'wm'}[pl];id=id==='p'?'p'+side:id+side}
    if(id&&SPOTS.some(s=>s.id===id)){const last=out[out.length-1];if(!(last&&last.spot===id))out.push({spot:id});continue}}
@@ -51,9 +53,11 @@ function vKeepAwake(on){try{if(!on){vWake&&vWake.release();vWake=null}else if(!v
 function vDrop(){vRound++;clearTimeout(vAgainT);clearTimeout(vQuietT);const r=vRec;vRec=null;if(r){r.onstart=r.onresult=r.onerror=r.onend=null;try{r.abort()}catch(e){}}}
 function vAgain(ms){clearTimeout(vAgainT);vAgainT=setTimeout(vListen,ms)}
 function vListen(){
- if(!vOn||document.hidden)return;vDrop();const me=vRound,r=vRec=new VSR();let done=0,text='',deb,started=false,err='';
+ if(!vOn||document.hidden)return;vDrop();const me=vRound,r=vRec=new VSR();let done=0,text='',deb,started=false,err='',at=null;
  const mine=()=>vOn&&me===vRound;
- const count=()=>{clearTimeout(deb);const tk=vParse(text);if(tk.length>done){const f=tk.slice(done);done=tk.length;vApply(f)}else if(text.trim()&&!tk.length)$('vhint').textContent=`Heard "${text.trim().split(/\s+/).slice(-4).join(' ').slice(0,40)}". Say a spot, then in or out`};
+ const count=()=>{clearTimeout(deb);const tk=vParse(text),spot=l=>(l.filter(t=>t.spot).at(-1)||{}).spot,was=spot(tk.slice(0,done));
+  // "left wing" was already counted, and with more words it became "left wing midrange": move there before counting on
+  const f=[...(at&&was&&was!==at?[{spot:was}]:[]),...tk.slice(done)];at=spot(tk)||at;if(f.length){done=Math.max(done,tk.length);vApply(f)}else if(text.trim()&&!tk.length)$('vhint').textContent=`Heard "${text.trim().split(/\s+/).slice(-4).join(' ').slice(0,40)}". Say a spot, then in or out`};
  // the phone sometimes goes deaf without saying so: a quiet round is replaced by a new one
  const quiet=ms=>{clearTimeout(vQuietT);vQuietT=setTimeout(()=>{if(!mine())return;if(!started&&!vEver)return vGiveUp();if(!vHeard)vBox(true);count();vListen()},ms)};
  r.lang='en-US';r.continuous=true;r.interimResults=true;
