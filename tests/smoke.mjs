@@ -309,6 +309,30 @@ try {
     await p.locator('#tstop').click(); await p.waitForTimeout(50); assert.equal(await p.evaluate(() => window.on), 0);
     await c.close();
   });
+  await step('two devices on one account: what is taken back stays gone, nothing else is lost', async () => {
+    const c = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    // two pages of one browser: what each shows lives in its own memory, the account is shared
+    await c.addInitScript(() => { if (!localStorage.getItem('fake-fb')) for (const [k, v] of Object.entries({ 'tour-v1': '1', 'player-v1': 'demo', 'gate-v1': '{"fb":"uid-0","name":"Dana","email":"d@example.com"}', 'level-seen-v1:acct-uid-0': '99', 'shot-tracker-v1:acct-uid-0': JSON.stringify(Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].map(d => ['2026-01-0' + d, { shots: { pl: { m: 1, a: 1 } } }]))), 'fake-fb': '{"users":{"d@example.com":{"uid":"uid-0","pass":"123456","name":"Dana"}},"docs":{},"me":"d@example.com"}' })) localStorage.setItem(k, v); });
+    const device = async () => { const p = await c.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', e => errors.push(e.message)); await serve(p); await p.goto('http://glt.test/'); await p.waitForFunction(() => document.querySelector('#sync').textContent.startsWith('Saved to your account')); return p; };
+    const A = await device(), B = await device(), both = [A, B];
+    const today = t => Promise.all(both.map(p => p.waitForFunction(x => document.querySelector('#hist tbody td:nth-child(2)')?.textContent === x, t)));
+    const cloud = k => A.evaluate(k => Object.entries(JSON.parse(localStorage.getItem('fake-fb')).docs).find(([p]) => p.includes(k))?.[1], k);
+    // days saved only on the device go up together, not one after the other
+    await A.waitForFunction(() => Object.keys(JSON.parse(localStorage.getItem('fake-fb')).docs).filter(k => k.includes('/sessions/')).length === 8, null, { timeout: 4000 });
+    await A.locator('.spot[data-id="t3"]').click(); for (let i = 0; i < 3; i++) await A.locator('#hit').click();
+    await today('3/3');
+    await A.locator('#undo').click(); await today('2/2');
+    await A.waitForTimeout(1700); await today('2/2');                      // the other device does not bring it back
+    // both log at the same moment, before hearing from each other
+    await B.locator('.spot[data-id="ft"]').click(); await Promise.all(both.map(p => p.locator('#hit').click()));
+    await today('4/4');
+    for (const p of both) await p.evaluate(() => { location.hash = '#w-agility'; });
+    const ticks = n => Promise.all(both.map(p => p.waitForFunction(n => document.querySelectorAll('#prog [data-ex]:checked').length === n, n)));
+    await A.locator('#prog [data-ex]').first().click(); await ticks(1);
+    await A.locator('#prog [data-ex]').first().click(); await ticks(0);
+    await A.waitForTimeout(1700); await ticks(0);
+    await c.close();
+  });
   await step('inside Claude: Claude sign-in or guest, no email form', async () => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const p = await ctx.newPage();

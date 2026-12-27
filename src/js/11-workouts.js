@@ -71,11 +71,17 @@ function drawStatic(){
 }
 function wrender(){drawProgs();drawProg();drawSide()}
 
+// ticks from this device and from the account, by the same rules as joinDay
+function joinDone(mine,was,cloud,less){const out={};
+ for(const p of new Set([...Object.keys(mine),...Object.keys(cloud)])){const X=mine[p]||[],W=was[p]||[],C=cloud[p]||[],
+  l=[...new Set([...X,...C])].filter(i=>C.includes(i)===W.includes(i)?X.includes(i):C.includes(i)||!less.includes(i));if(l.length)out[p]=l}
+ return out}
 function wpersist(d){
  wsaveLocal();if(!wcol)return;
  wdirty.add(d);clearTimeout(wtimers[d]);
- wtimers[d]=setTimeout(async()=>{
-  try{const v=wlog[d];if(!v)await wcol.doc(d).delete();else await wcol.doc(d).set({date:d,done:v,updated:Date.now()});setSync('Saved to your account')}
+ wtimers[d]=setTimeout(async()=>{wtimers[d]=0;
+  try{const v=wlog[d]||{},was=seen.done[d]||{},less=Object.keys(was).flatMap(p=>was[p].filter(x=>!(v[p]||[]).includes(x)));   // less: unticked here
+   await wcol.doc(d).set({date:d,done:v,less,updated:Date.now()});setSync('Saved to your account')}
   catch(e){setSync('Saving to your account failed. Your data is saved on this device.')}
   finally{wdirty.delete(d)}},700);
 }
