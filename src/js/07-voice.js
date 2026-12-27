@@ -38,7 +38,7 @@ let vFT=null,vFQ=[],vFBusy=false;
 function vFlash(k){vFQ.push(k);if(!vFBusy)vFNext()}
 function vFNext(){const k=vFQ.shift();const f=$('vfeed');const b=$('vkb').hidden&&vOn;if(!k){vFBusy=false;if(b)$('vlabel').textContent='Listening… tap to stop';vFT=setTimeout(()=>f.classList.remove('show'),1600);return}vFBusy=true;clearTimeout(vFT);
  f.className='vfeed '+k;f.textContent=k==='make'?'Make':k==='miss'?'Miss':'Pick a spot first';if(b)$('vlabel').textContent=f.textContent;void f.offsetWidth;f.classList.add('show','pop');setTimeout(vFNext,vFQ.length?650:250)}
-function vSet(on,msg){vOn=on;$('voice').setAttribute('aria-pressed',on);$('voice').classList.toggle('live',on);$('vlabel').textContent=on?'Listening… tap to stop':'Listen hands-free';$('vhint').textContent=msg!=null?msg:(on?vHintText():'')}
+function vSet(on,msg){vOn=on;$('voice').setAttribute('aria-pressed',on);$('voice').classList.toggle('live',on);$('vlabel').textContent=on?'Listening… tap to stop':'Talk and count, no hands';$('vhint').textContent=msg!=null?msg:(on?vHintText():'')}
 /* Hands-free listening on iPhone and iPad. The keyboard mic belongs to the phone, which turns it off by itself, and a page can't press it again.
    Here the page listens itself: whenever the phone ends a listening round, a new one starts, until the player stops it. */
 const vIsIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);

@@ -4,12 +4,12 @@ const TCOURT=(hl,extra='')=>`<svg viewBox="0 0 200 150" class="tcourt"><rect x="
  ${[[22,30],[44,84],[70,108],[100,116],[130,108],[156,84],[178,30],[100,74]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="8" fill="${i===hl?'var(--go)':'rgba(255,255,255,.85)'}" stroke="rgba(0,0,0,.35)"/>`).join('')}
  ${hl>=0?`<circle cx="22" cy="30" r="13" fill="none" stroke="var(--accent)" stroke-width="2.5" class="tpulse"/>`:''}${extra}</svg>`;
 const TFINGER=(x,y)=>`<g class="tfinger" transform="translate(${x} ${y})"><path d="M0 0c3-1 5 1 5 4v9l6 1c3 1 4 3 3 6l-3 10H2l-7-11c-1-2 1-4 3-3l2 2V4c0-2 0-3 0-4z" fill="#fff" stroke="#222" stroke-width="1.3"/></g>`;
-const TVBOX=vCanListen?'Listen hands-free':'Count by voice';
+const TVBOX=vCanListen?'Talk and count, no hands':'Count by voice';
 const TOUR=[
  {t:'Welcome to GLT',d:'Green Light Training. Log every shot, follow workouts and watch yourself get better.',pic:()=>`<div class="tlogo">${(document.querySelector('header .logo')||{outerHTML:''}).outerHTML}</div>`},
  {t:'1. Tap a spot',d:'Pick where you shoot from on the court.',pic:()=>TCOURT(0,TFINGER(26,34))},
  {t:'2. Made or missed',d:'Tap after every shot. The spot turns green as you shoot better.',pic:()=>`<div class="tmock"><div class="tbig">7<small>/10</small> <em>70%</em></div><div class="trow"><span class="tb go">Made +1</span><span class="tb miss">Missed +1</span></div><div class="tstreak">🔥 4 in a row</div></div>`},
- {t:'3. Just talk to the app',voice:1,steps:[...(vCanListen?['Tap Listen hands-free','Put the phone down']:['Tap the voice box','Tap the mic on your keyboard']),'Say the spot, then in or out after every shot'],pic:()=>`<div class="tvoice" id="tvoice">
+ {t:'3. Just talk to the app',voice:1,steps:[...(vCanListen?['Tap “Talk and count, no hands”','Put the phone down']:['Tap the voice box','Tap the mic on your keyboard']),'Say the spot, then in or out after every shot'],pic:()=>`<div class="tvoice" id="tvoice">
   <div class="tvspot"><span class="tvdot"></span><b id="tvspot">Pick a spot</b><span class="tvnum"><b id="tvm">0</b> made · <b id="tva">0</b> shots</span></div>
   <div class="tvbubble" id="tvbub">🎤 …</div>
   <div class="tvbox" id="tvbox"><span id="tvtxt" class="tvph">${TVBOX}</span><span class="tcaret"></span></div>
