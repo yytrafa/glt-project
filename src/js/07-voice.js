@@ -107,7 +107,8 @@ $('undo').addEventListener('click',()=>{const u=undo.pop();if(!u)return;
 document.querySelector('.range').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;range=b.dataset.r;render()});
 $('bars').addEventListener('click',e=>{const b=e.target.closest('.bar');if(!b)return;sel=b.dataset.id;render();document.querySelector('.courtbox').scrollIntoView({behavior:'smooth',block:'start'})});
 $('hist').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;
- if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Sure?';setTimeout(()=>{if(b.isConnected){b.classList.remove('armed');b.textContent='Delete'}},3000);return}
+ if(b.classList.contains('armed')&&e.timeStamp-b.armedAt<400)return;                 // the second tap of a fast double tap is not an answer
+ if(!b.classList.contains('armed')){b.classList.add('armed');b.armedAt=e.timeStamp;b.textContent='Sure?';setTimeout(()=>{if(b.isConnected){b.classList.remove('armed');b.textContent='Delete'}},3000);return}
  const d=b.dataset.del;delete sessions[d];dirty.add(d);undo=undo.filter(u=>u.d!==d);persist(d);render();flash('Session deleted')});
 
 const ro=new ResizeObserver(()=>drawTrend());ro.observe($('trend'));

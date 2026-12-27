@@ -268,7 +268,7 @@ try {
     await p.reload(); await p.waitForFunction(() => document.querySelector('#wallet b').textContent === '$380');
     assert.deepEqual(await saved(), [true, { 'top-green': 350 }, { top: 'top-green' }, 'afro', 7]);
     // the shots that paid for it are deleted: the clothes stay, the balance stops at zero
-    await show('#shots'); for (let i = 0; i < 2; i++) await p.locator('#hist [data-del]').first().click();
+    await show('#shots'); for (let i = 0; i < 2; i++) { await p.locator('#hist [data-del]').first().click(); await p.waitForTimeout(450); }
     assert.equal(await cash(), 0); await show('#player'); assert.match(await p.locator('[data-item="top-green"]').textContent(), /Wearing/);
     await ctx.close();
   });
@@ -295,6 +295,10 @@ try {
     await p.locator('[data-pcat="extras"]').click(); await p.locator('[data-item="neck-gold"]').click();
     assert.match(await p.locator('#pact').textContent(), /Hidden under your puffer jacket/);
     await c.close();
+  });
+  await step('a fast double tap on Delete does not delete the session', async () => {
+    await go('#shots'); const rows = await page.locator('#hist [data-del]').count(), b = page.locator('#hist [data-del]').first(); assert.ok(rows > 0);
+    await b.dblclick(); assert.equal(await page.locator('#hist [data-del]').count(), rows); assert.equal(await b.textContent(), 'Sure?');
   });
   await step('inside Claude: Claude sign-in or guest, no email form', async () => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
