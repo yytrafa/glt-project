@@ -5,6 +5,7 @@
   const save = s => localStorage.setItem('fake-fb', JSON.stringify(s));
   const fail = code => { throw Object.assign(new Error(code), { code }); };
   const watchers = new Set();
+  addEventListener('storage', e => { if (e.key === 'fake-fb') watchers.forEach(f => f()); });   // another tab plays a second device
   const user = mail => {
     const u = mail && load().users[mail];
     return u ? { uid: u.uid, email: mail, displayName: u.name, updateProfile: async p => { const s = load(); s.users[mail].name = p.displayName; save(s); } } : null;

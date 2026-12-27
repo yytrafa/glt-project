@@ -119,6 +119,7 @@ try {
     await p.addInitScript(() => {
       localStorage.setItem('tour-v1', '1'); localStorage.setItem('gate-v1', '{"uid":null,"name":"Test"}'); localStorage.setItem('player-v1', 'Test');
       window.recs = [];
+      Object.defineProperty(navigator, 'audioSession', { value: { type: 'auto' } });
       window.SpeechRecognition = window.webkitSpeechRecognition = class {
         constructor() { window.recs.push(this); }
         start() { setTimeout(() => this.onstart && this.onstart(), 5); }
@@ -134,6 +135,7 @@ try {
     await p.locator('#voice').click();
     await rounds(1);
     assert.ok(await p.locator('#vkb').isHidden(), 'the keyboard box shows next to the listen button');
+    assert.equal(await p.evaluate(() => navigator.audioSession.type), 'auto', 'a sound mode without a microphone while listening');
     await p.locator('.entry').screenshot({ path: join(shots, 'hands-free-on.png') });
     await last('say', ['left corner in', false]);                          // still being heard: counted once
     await frac('1 of 1');
@@ -151,6 +153,7 @@ try {
     await p.locator('#voice').click();
     await p.waitForTimeout(400);
     assert.equal(await p.evaluate(() => window.recs.length), 3, 'kept listening after stop');
+    assert.equal(await p.evaluate(() => navigator.audioSession.type), 'ambient');
     assert.equal(await p.locator('#voice').getAttribute('aria-pressed'), 'false');
     await p.locator('#voice').click();
     await rounds(4);
@@ -159,6 +162,7 @@ try {
     await p.waitForTimeout(300);
     assert.equal(await p.evaluate(() => window.recs.length), 4, 'kept asking for a refused microphone');
     assert.ok(await p.locator('#vtext').isVisible(), 'no keyboard box after listening failed');
+    assert.ok(await p.locator('#vhint').isVisible(), 'does not say why listening stopped');
     await p.locator('#voice').scrollIntoViewIfNeeded();
     await p.screenshot({ path: join(shots, 'hands-free.png') });
     await c.close();
@@ -267,9 +271,76 @@ try {
     await p.reload(); await p.waitForFunction(() => document.querySelector('#wallet b').textContent === '$380');
     assert.deepEqual(await saved(), [true, { 'top-green': 350 }, { top: 'top-green' }, 'afro', 7]);
     // the shots that paid for it are deleted: the clothes stay, the balance stops at zero
-    await show('#shots'); for (let i = 0; i < 2; i++) await p.locator('#hist [data-del]').first().click();
+    await show('#shots'); for (let i = 0; i < 2; i++) { await p.locator('#hist [data-del]').first().click(); await p.waitForTimeout(450); }
     assert.equal(await cash(), 0); await show('#player'); assert.match(await p.locator('[data-item="top-green"]').textContent(), /Wearing/);
     await ctx.close();
+  });
+  await step('midrange spots by voice, also when the phone hears the words one by one', async () => {
+    const c = await browser.newContext({ viewport: { width: 390, height: 844 } }), p = await c.newPage(); p.on('pageerror', e => errors.push(e.message)); await serve(p);
+    await p.addInitScript(() => { localStorage.setItem('tour-v1', '1'); localStorage.setItem('gate-v1', '{"uid":null,"name":"Test"}'); localStorage.setItem('player-v1', 'Test');
+      Object.defineProperty(navigator, 'userAgent', { value: 'iPhone Safari/604.1' });
+      window.SpeechRecognition = window.webkitSpeechRecognition = class { constructor() { window.rec = this; } start() { setTimeout(() => this.onstart?.(), 5); } abort() {} }; });
+    await p.goto('http://glt.test/'); await p.locator('#voice').click();
+    const said = [], spots = () => p.evaluate(() => Object.fromEntries(Object.values(JSON.parse(localStorage.getItem('shot-tracker-v1:Test') || '{}')).flatMap(d => Object.entries(d.shots).map(([k, v]) => [k, v.a]))));
+    const say = (t, more) => { if (more) said.pop(); said.push(t); return p.evaluate(t => window.rec.onresult({ results: [Object.assign([{ transcript: t }], { isFinal: true })] }), said.join(' ')); };
+    await say('left wing'); await say('left wing midrange in', true); assert.deepEqual(await spots(), { wml: 1 });
+    await say('top in'); assert.deepEqual(await spots(), { wml: 1, t3: 1 }, 'the "midrange" of the last spot was used again');
+    await say('top of the key midrange out'); assert.deepEqual(await spots(), { wml: 1, t3: 1, tm: 1 });
+    await c.close();
+  });
+  await step('a fast double tap on Buy wears the clothes, a hidden chain says so', async () => {
+    const c = await browser.newContext({ viewport: { width: 390, height: 844 } }), p = await c.newPage(); p.on('pageerror', e => errors.push(e.message)); await serve(p);
+    await p.addInitScript(() => { for (const [k, v] of Object.entries({ 'tour-v1': '1', 'gate-v1': '{"uid":null,"name":"demo"}', 'player-v1': 'demo', 'shot-tracker-v1:demo': '{"2026-01-02":{"shots":{"t3":{"m":190,"a":200}}}}' })) localStorage.setItem(k, v); });
+    await p.goto('http://glt.test/#player');
+    await p.locator('[data-item="top-puffer"]').click(); await p.locator('[data-pdo="buy"]').dblclick();
+    assert.equal(await p.locator('#pmoney').textContent(), '$0', 'exactly enough money was not enough');
+    assert.match(await p.locator('[data-item="top-puffer"]').textContent(), /Wearing/);
+    await p.locator('[data-pcat="extras"]').click(); await p.locator('[data-item="neck-gold"]').click();
+    assert.match(await p.locator('#pact').textContent(), /Hidden under your puffer jacket/);
+    await c.close();
+  });
+  await step('a fast double tap on Delete does not delete the session', async () => {
+    await go('#shots'); const rows = await page.locator('#hist [data-del]').count(), b = page.locator('#hist [data-del]').first(); assert.ok(rows > 0);
+    await b.dblclick(); assert.equal(await page.locator('#hist [data-del]').count(), rows); assert.equal(await b.textContent(), 'Sure?');
+  });
+  await step('the screen stays on after coming back to a running timer', async () => {
+    const c = await browser.newContext({ viewport: { width: 390, height: 844 } }), p = await c.newPage(); p.on('pageerror', e => errors.push(e.message)); await serve(p);
+    await p.addInitScript(() => { for (const [k, v] of Object.entries({ 'tour-v1': '1', 'gate-v1': '{"uid":null,"name":"demo"}', 'player-v1': 'demo' })) localStorage.setItem(k, v); window.on = 0;
+      Object.defineProperty(navigator, 'wakeLock', { value: { request: async () => { const l = new EventTarget(); let held = true; window.on++; l.release = async () => { if (held) { held = false; window.on--; l.dispatchEvent(new Event('release')); } }; window.lock = l; return l; } } }); });
+    await p.goto('http://glt.test/#w-agility'); await p.locator('.startall').click(); await p.waitForTimeout(50); assert.equal(await p.evaluate(() => window.on), 1);
+    await p.evaluate(() => window.lock.release()); await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await p.waitForTimeout(50); assert.equal(await p.evaluate(() => window.on), 1, 'the screen can go dark');
+    await p.locator('#tstop').click(); await p.waitForTimeout(50); assert.equal(await p.evaluate(() => window.on), 0);
+    await c.close();
+  });
+  await step('two devices on one account: what is taken back stays gone, nothing else is lost', async () => {
+    const c = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    // two pages of one browser: what each shows lives in its own memory, the account is shared
+    await c.addInitScript(() => { if (!localStorage.getItem('fake-fb')) for (const [k, v] of Object.entries({ 'tour-v1': '1', 'player-v1': 'demo', 'gate-v1': '{"fb":"uid-0","name":"Dana","email":"d@example.com"}', 'level-seen-v1:acct-uid-0': '99', 'shot-tracker-v1:acct-uid-0': JSON.stringify(Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].map(d => ['2026-01-0' + d, { shots: { pl: { m: 1, a: 1 } } }]))), 'fake-fb': '{"users":{"d@example.com":{"uid":"uid-0","pass":"123456","name":"Dana"}},"docs":{},"me":"d@example.com"}' })) localStorage.setItem(k, v); });
+    const device = async () => { const p = await c.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', e => errors.push(e.message)); await serve(p); await p.goto('http://glt.test/'); await p.waitForFunction(() => document.querySelector('#sync').textContent.startsWith('Saved to your account')); return p; };
+    const A = await device(), B = await device(), both = [A, B];
+    const today = t => Promise.all(both.map(p => p.waitForFunction(x => document.querySelector('#hist tbody td:nth-child(2)')?.textContent === x, t)));
+    const cloud = k => A.evaluate(k => Object.entries(JSON.parse(localStorage.getItem('fake-fb')).docs).find(([p]) => p.includes(k))?.[1], k);
+    // days saved only on the device go up together, not one after the other
+    await A.waitForFunction(() => Object.keys(JSON.parse(localStorage.getItem('fake-fb')).docs).filter(k => k.includes('/sessions/')).length === 8, null, { timeout: 4000 });
+    await A.locator('.spot[data-id="t3"]').click(); for (let i = 0; i < 3; i++) await A.locator('#hit').click();
+    await today('3/3');
+    await A.locator('#undo').click(); await today('2/2');
+    await A.waitForTimeout(1700); await today('2/2');                      // the other device does not bring it back
+    // both log at the same moment, before hearing from each other
+    await B.locator('.spot[data-id="ft"]').click(); await Promise.all(both.map(p => p.locator('#hit').click()));
+    await today('4/4');
+    for (const p of both) await p.evaluate(() => { location.hash = '#w-agility'; });
+    const ticks = n => Promise.all(both.map(p => p.waitForFunction(n => document.querySelectorAll('#prog [data-ex]:checked').length === n, n)));
+    await A.locator('#prog [data-ex]').first().click(); await ticks(1);
+    await A.locator('#prog [data-ex]').first().click(); await ticks(0);
+    await A.waitForTimeout(1700); await ticks(0);
+    // an older record never replaces a better one, and clothes bought on one device are paid for on the other
+    for (const p of both) await p.evaluate(() => { location.hash = '#shots'; });
+    for (let i = 0; i < 8; i++) await B.locator('#hit').click(); await A.waitForFunction(() => /"best":9/.test(localStorage.getItem('fake-fb')));
+    await A.locator('#hit').click(); await A.waitForTimeout(1000); assert.equal((await cloud('streaks')).best, 9, 'the record was lost');
+    await B.evaluate(() => { location.hash = '#player'; }); await B.locator('[data-item="top-black"]').click(); await B.locator('[data-pdo="buy"]').click(); await B.waitForFunction(() => localStorage.getItem('fake-fb').includes('top-black'));
+    const left = await B.locator('#pmoney').textContent(); await A.evaluate(() => { location.hash = '#player'; }); await A.waitForFunction(x => document.querySelector('#pmoney')?.textContent === x, left);
+    await c.close();
   });
   await step('inside Claude: Claude sign-in or guest, no email form', async () => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });

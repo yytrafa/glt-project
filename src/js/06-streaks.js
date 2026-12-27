@@ -1,12 +1,27 @@
 /* ---------- streak of makes ---------- */
 let STK={cur:0,cs:0,csId:null,best:0,bestSpot:null,bestDate:null,spots:{},told:0};
 const STKK=()=>'streaks-v1:'+pkey();
-function stkLoad(){STK={cur:0,cs:0,csId:null,best:0,bestSpot:null,bestDate:null,spots:{},told:0};try{Object.assign(STK,JSON.parse(localStorage.getItem(STKK())||'{}'))}catch(e){}}
-let stkT;function stkSave(){try{localStorage.setItem(STKK(),JSON.stringify(STK))}catch(e){}
- clearTimeout(stkT);stkT=setTimeout(()=>{try{if(db&&col)db.doc(cloudPath()+'/meta/streaks').set({best:STK.best,bestSpot:STK.bestSpot,bestDate:STK.bestDate,spots:STK.spots,updated:Date.now()}).catch(()=>{})}catch(e){}},800)}
-function stkMerge(v){if(!v)return;let ch=false;
- if((+v.best||0)>STK.best){STK.best=+v.best;STK.bestSpot=v.bestSpot||null;STK.bestDate=v.bestDate||null;ch=true}
- for(const id in v.spots||{})if((+v.spots[id]||0)>(STK.spots[id]||0)){STK.spots[id]=+v.spots[id];ch=true}
+function stkLoad(){STK={cur:0,cs:0,csId:null,best:0,bestSpot:null,bestDate:null,spots:{},told:0};try{Object.assign(STK,JSON.parse(localStorage.getItem(STKK())||'{}'))}catch(e){}if(!STK.spots||typeof STK.spots!=='object')STK.spots={};STK.best=+STK.best||0;stkWas=null}
+// was: the streaks before an undo
+let stkT,stkWas=null;function stkSave(was){stkWas=stkWas||was||null;try{localStorage.setItem(STKK(),JSON.stringify(STK))}catch(e){}
+ clearTimeout(stkT);stkT=setTimeout(stkSync,800)}
+// reads the account's record before writing, so a device with an older record never erases a better one. Only an undo lowers it
+async function stkSync(){if(!db||!col)return;const me=pkey(),was=stkWas;stkWas=null;
+ try{const ref=db.doc(cloudPath()+'/meta/streaks'),sn=await ref.get();if(me!==pkey())return;
+  const v=sn&&sn.exists?sn.data():{},r={...v,spots:{...v.spots}};
+  if(was){if(+r.best===was.best)r.best=0;for(const id in r.spots)if(+r.spots[id]===was.spots[id])delete r.spots[id]}
+  if(stkTake(r)){try{localStorage.setItem(STKK(),JSON.stringify(STK))}catch(e){}render()}
+  await ref.set({best:STK.best,bestSpot:STK.bestSpot,bestDate:STK.bestDate,spots:STK.spots,updated:Date.now()})}catch(e){}}
+// raises the records in s to those in v
+function stkMax(s,v){let ch=false;
+ if((+v.best||0)>s.best){s.best=+v.best;s.bestSpot=v.bestSpot||null;s.bestDate=v.bestDate||null;ch=true}
+ for(const id in v.spots||{})if((+v.spots[id]||0)>(s.spots[id]||0)){s.spots[id]=+v.spots[id];ch=true}
+ return ch}
+// better records from the account, also into what Undo goes back to
+function stkTake(v){if(!stkMax(STK,v))return false;
+ for(const u of undo)if(u.sk){const s=JSON.parse(u.sk);if(stkMax(s,v))u.sk=JSON.stringify(s)}
+ return true}
+function stkMerge(v){if(!v)return;const ch=stkTake(v);
  try{localStorage.setItem(STKK(),JSON.stringify(STK))}catch(e){}if(ch)render();
  if((+v.best||0)<STK.best||Object.keys(STK.spots).some(id=>(STK.spots[id]||0)>((v.spots||{})[id]||0)))stkSave()}
 function stkHit(id){const snap=JSON.stringify(STK);const before=STK.best;

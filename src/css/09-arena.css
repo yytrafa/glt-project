@@ -249,10 +249,11 @@ body.gated{overflow:hidden}
 :root[data-skin=minimal] .gmain{background:#111;color:#fff;border:0}
 :root[data-skin=minimal] .gguest{background:transparent;border:1.5px solid var(--line);box-shadow:none}
 
-/* compact voice box: words hidden, only Make / Miss shows */
-#vclear,#vhint,#todayline{display:none!important}
+/* compact voice box: words hidden, only Make / Miss shows, and why listening stopped */
+#vclear,#vhint:not(.err),#todayline{display:none!important}
 .vkbrow{position:relative;max-width:300px}
 .vkbrow input#vtext{height:44px;padding:0 88px 0 14px;font-size:16px;border-radius:12px;color:var(--ink);-webkit-text-fill-color:var(--ink);caret-color:var(--ink)}
+.vkbrow input#vtext:placeholder-shown{padding-right:14px}
 .vkbrow input#vtext::placeholder{color:var(--mute);-webkit-text-fill-color:var(--mute)}
 .vfeed{position:absolute;right:6px;top:50%;transform:translateY(-50%) scale(.8);opacity:0;padding:6px 14px;border-radius:9px;font:800 17px var(--font-h);pointer-events:none;transition:opacity .2s,transform .2s}
 .vfeed.show{opacity:1;transform:translateY(-50%) scale(1)}

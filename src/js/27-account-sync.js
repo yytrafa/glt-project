@@ -9,6 +9,7 @@ function cloudNote(k){const e=$('cloudnote');if(!e)return;if(!k){e.hidden=true;r
 async function connect(){
  unsubs.forEach(f=>{try{f&&f()}catch(e){}});unsubs=[];col=null;wcol=null;synced=false;wsynced=false;dirty.clear();wdirty.clear();
  const me=pkey();
+ if(seen.k!==me)seen={k:me,days:clean(sessions),done:wclean(wlog)};      // until the account answers: what this device had saved
  const local=()=>{if(me===pkey()){setSync('Saved on this device only');cloudNote(acct?'acctoff':window.claude?.use?'off':'device')}};
  cloudNote('load');
  const to=setTimeout(local,10000);
@@ -36,12 +37,13 @@ async function connect(){
   unsubs.push(watch(col,snap=>{
    if(me!==pkey())return;clearTimeout(to);
    if(snap.metadata?.fromCache&&!snap.docs.length)return;
-   const remote={},gone=new Set();
-   for(const doc of snap.docs){const v=doc.data();if(v&&v.deleted){gone.add(doc.id);continue}if(v&&v.shots)remote[doc.id]={shots:v.shots}}
-   const merged=clean(remote),pushUp=[];
-   for(const d of dirty){if(sessions[d])merged[d]=sessions[d];else delete merged[d]}
-   for(const d of Object.keys(sessions)){if(dirty.has(d)||gone.has(d))continue;if(!merged[d]){merged[d]=sessions[d];pushUp.push(d);continue}const m=mergeDay(merged[d],sessions[d]);if(JSON.stringify(m.shots)!==JSON.stringify(merged[d].shots)){merged[d]=m;pushUp.push(d)}}
-   synced=true;sessions=merged;pushUp.forEach(persist);saveLocal();render();setSync('Saved to your account');cloudNote(null);
+   const remote={},gone=new Set(),less={};
+   for(const doc of snap.docs){const v=doc.data();if(v&&v.deleted){gone.add(doc.id);continue}if(v&&v.shots)remote[doc.id]={shots:v.shots};if(v&&synced&&Array.isArray(v.less))less[doc.id]=v.less}
+   const merged=clean(remote),pushUp=[],was=seen.days;seen.days=clean(remote);
+   for(const d of dirty)if(!sessions[d])delete merged[d];
+   for(const d of Object.keys(sessions)){if(!merged[d]){if(gone.has(d)&&!dirty.has(d))continue;merged[d]=sessions[d];pushUp.push(d);continue}
+    const m=joinDay(sessions[d].shots,(was[d]||{}).shots||{},merged[d].shots,less[d]||[]);if(JSON.stringify(clean({[d]:m}))!==JSON.stringify(clean({[d]:merged[d]}))){merged[d]=m;pushUp.push(d)}}
+   synced=true;sessions=merged;pushUp.filter(d=>!timers[d]).forEach(persist);saveLocal();render();setSync('Saved to your account');cloudNote(null);
   },local));
   db.doc(cloudPath()+'/meta/custom').get().then(sn=>{if(me!==pkey()||!sn||!sn.exists)return;const v=sn.data();let c=null;try{c=JSON.parse(v.p)}catch(e){}
    let loc=null;try{loc=JSON.parse(localStorage.getItem(CWK())||'null')}catch(e){}
@@ -53,12 +55,12 @@ async function connect(){
   unsubs.push(watch(wcol,snap=>{
    if(me!==pkey())return;
    if(snap.metadata?.fromCache&&!snap.docs.length)return;
-   const remote={};
-   for(const doc of snap.docs){const v=doc.data();if(v&&v.done)remote[doc.id]=v.done}
-   let merged=wclean(remote);const pushUp=[];
-   for(const d of wdirty){if(wlog[d])merged[d]=wlog[d];else delete merged[d]}
-   for(const d of Object.keys(wlog))if(!wdirty.has(d)){const before=JSON.stringify(merged[d]||{});merged=mergeDone(merged,{[d]:wlog[d]});if(JSON.stringify(merged[d])!==before)pushUp.push(d)}
-   wsynced=true;wlog=merged;pushUp.forEach(wpersist);wsaveLocal();
+   const remote={},less={},sorted=o=>JSON.stringify(Object.keys(o||{}).sort().map(p=>[p,[...o[p]].sort()]));
+   for(const doc of snap.docs){const v=doc.data();if(v&&v.done)remote[doc.id]=v.done;if(v&&wsynced&&Array.isArray(v.less))less[doc.id]=v.less}
+   const merged=wclean(remote),pushUp=[],was=seen.done;seen.done=wclean(remote);
+   for(const d of new Set([...Object.keys(wlog),...wdirty])){const m=joinDone(wlog[d]||{},was[d]||{},merged[d]||{},less[d]||[]);if(sorted(m)===sorted(merged[d]))continue;
+    if(Object.keys(m).length)merged[d]=m;else delete merged[d];pushUp.push(d)}
+   wsynced=true;wlog=merged;pushUp.filter(d=>!wtimers[d]).forEach(wpersist);wsaveLocal();
    if(!$('v-workouts').hidden){const y=scrollY;drawProg();scrollTo(0,y)}
   },()=>{}));
  }catch(e){clearTimeout(to);local()}
@@ -71,7 +73,7 @@ function switchPlayer(n){
 }
 // shows the data of whoever is current now: after a username switch, a sign-in or a sign-out
 function reloadPlayer(){
- Object.values(timers).forEach(clearTimeout);Object.values(wtimers).forEach(clearTimeout);undo=[];sel=null;loadLocal();avLoad();loadCustom();stkLoad();wloadLocal();showPlayer();render();wrender();setSync('Loading your data…');connect();
+ Object.values(timers).forEach(clearTimeout);Object.values(wtimers).forEach(clearTimeout);timers={};wtimers={};undo=[];sel=null;loadLocal();avLoad();loadCustom();stkLoad();wloadLocal();showPlayer();render();wrender();setSync('Loading your data…');connect();
 }
 $('playerbtn').addEventListener('click',()=>{if(acct){location.hash='#settings';return}const o=$('pform').hidden;$('pform').hidden=!o;$('playerbtn').setAttribute('aria-expanded',String(o));if(o){$('pinput').value=player;$('perr').textContent='';$('pinput').focus();$('pinput').select()}});
 $('pcancel').addEventListener('click',()=>{$('pform').hidden=true;$('playerbtn').setAttribute('aria-expanded','false')});
