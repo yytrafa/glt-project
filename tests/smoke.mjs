@@ -300,6 +300,15 @@ try {
     await go('#shots'); const rows = await page.locator('#hist [data-del]').count(), b = page.locator('#hist [data-del]').first(); assert.ok(rows > 0);
     await b.dblclick(); assert.equal(await page.locator('#hist [data-del]').count(), rows); assert.equal(await b.textContent(), 'Sure?');
   });
+  await step('the screen stays on after coming back to a running timer', async () => {
+    const c = await browser.newContext({ viewport: { width: 390, height: 844 } }), p = await c.newPage(); p.on('pageerror', e => errors.push(e.message)); await serve(p);
+    await p.addInitScript(() => { for (const [k, v] of Object.entries({ 'tour-v1': '1', 'gate-v1': '{"uid":null,"name":"demo"}', 'player-v1': 'demo' })) localStorage.setItem(k, v); window.on = 0;
+      Object.defineProperty(navigator, 'wakeLock', { value: { request: async () => { const l = new EventTarget(); let held = true; window.on++; l.release = async () => { if (held) { held = false; window.on--; l.dispatchEvent(new Event('release')); } }; window.lock = l; return l; } } }); });
+    await p.goto('http://glt.test/#w-agility'); await p.locator('.startall').click(); await p.waitForTimeout(50); assert.equal(await p.evaluate(() => window.on), 1);
+    await p.evaluate(() => window.lock.release()); await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await p.waitForTimeout(50); assert.equal(await p.evaluate(() => window.on), 1, 'the screen can go dark');
+    await p.locator('#tstop').click(); await p.waitForTimeout(50); assert.equal(await p.evaluate(() => window.on), 0);
+    await c.close();
+  });
   await step('inside Claude: Claude sign-in or guest, no email form', async () => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const p = await ctx.newPage();

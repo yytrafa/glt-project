@@ -49,6 +49,8 @@ function timerBtn(p,e,id){const timed=/seconds/.test(pick(e.d));
  return `<div class="acts"><button type="button" class="tbtn" data-timer="${id}" aria-label="Start the guided timer from this exercise">${PLAY}${timed?'Start timer':'Start from here'}</button></div>`}
 
 let T=null,actx=null,tick=null,wake=null;
+// keeps the screen on while the timer runs. The phone drops this when the app is in the background, so it is asked for again on return
+function tAwake(){try{if(!wake)navigator.wakeLock?.request('screen').then(w=>{if(!T||wake)return w.release();wake=w;w.addEventListener('release',()=>{if(wake===w)wake=null})}).catch(()=>{})}catch(e){}}
 const fmt=x=>{x=Math.max(0,Math.ceil(x));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
 try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
 function audio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume?.()}catch(e){}return actx}
@@ -63,7 +65,7 @@ function startTimer(id){
  const pid=id.split('.')[0];
  T={pid,steps:planFrom(pid,id),i:0,end:0,left:0,paused:false,done:false};
  $('tbar').hidden=false;document.body.classList.add('timing');
- try{navigator.wakeLock?.request('screen').then(w=>wake=w).catch(()=>{})}catch(e){}
+ tAwake();
  runStep();clearInterval(tick);tick=setInterval(frame,200);
 }
 function runStep(){const st=T.steps[T.i];T.last=null;T.paused=false;
@@ -98,7 +100,7 @@ $('tpause').addEventListener('click',()=>{if(!T)return;
 $('tbskip').addEventListener('click',()=>{if(!T||T.done)return;T.steps[T.i].last=false;nextStep()});
 $('tstop').addEventListener('click',stopTimer);
 $('prog').addEventListener('click',e=>{const b=e.target.closest('[data-timer]');if(!b)return;e.preventDefault();e.stopPropagation();startTimer(b.dataset.timer)});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)frame()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!T)return;tAwake();frame()});
 
 $('prog').addEventListener('change',e=>{const c=e.target.closest('[data-ex]');if(!c)return;
  const d=today();const day=wlog[d]||(wlog[d]={});const list=new Set(day[prog]||[]);
