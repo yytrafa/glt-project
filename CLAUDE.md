@@ -1,6 +1,6 @@
 # GLT · Green Light Training
 
-Basketball training app: shot tracker on a half court, workouts with a guided timer, workout builder, badges.
+Basketball training app: shot tracker on a half court, workouts with a guided timer, workout builder, and a player you dress with money earned by makes.
 Plain HTML, CSS and JavaScript, no framework. `src/` is joined into one page, `dist/index.html`, and published as a claude.ai artifact:
 https://claude.ai/artifact/6wntDSxLaD8GH86MsAPZVB (public, owned by Rafael)
 
@@ -43,7 +43,9 @@ The standalone website, https://yytrafa.github.io/glt-project/, is separate from
 | Logging shots, stats, streaks | `js/03-*` to `js/06-*` |
 | Voice counting | `js/07-voice.js` |
 | Exercise animations | `js/12-*` to `js/14-*` |
-| Badges, tour, settings | `js/21-*`, `js/24-*`, `js/25-*` |
+| The player: how the figure is drawn | `js/18-player-figure.js` |
+| Clothes and prices, money, levels, shot sounds, the My player screen | `js/21-player.js`, `css/11-player.css` |
+| Tour, settings | `js/24-*`, `js/25-*` |
 | Anonymous daily usage counts | `js/28-usage-counts.js`; report: `node scripts/usage-report.mjs` |
 | "Open as an app" button and guide (phones, website only) | `js/29-home-screen.js`, `css/10-home-screen.css`; pictures in `site/home/` |
 | Sign-in inside Claude, saving to the account | `js/22-sign-in.js`, `js/27-account-sync.js` |
@@ -53,7 +55,8 @@ The standalone website, https://yytrafa.github.io/glt-project/, is separate from
 ## Rules that are easy to break
 
 - All files in `js/` except `00` share one `{ }` scope: no `import`/`export`, and a name can be declared only once across them. Order matters for code that runs while loading.
-- Exercise ids are positions: `program.group.index` (`exId`). Saved history, `HOMEX` and badges use them. Add exercises at the end of a group; inserting or reordering shifts everyone's saved ticks.
+- Exercise ids are positions: `program.group.index` (`exId`). Saved history, and `HOMEX` use them. Add exercises at the end of a group; inserting or reordering shifts everyone's saved ticks.
+- Item ids in `js/21-player.js` are saved with players. Never rename, reuse or remove one. Money is computed from logged makes, never stored.
 - Don't rename program ids, spot ids, `localStorage` keys or database paths without a migration.
 - User data lives in the artifact database under `players/<username>/`; email accounts on the website live in Firestore under `users/<uid>/`. Never put user data in the repo and never delete it.
 - The page must work when `claude.use(...)` returns `null`: it then saves on the device.

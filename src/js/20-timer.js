@@ -57,7 +57,7 @@ function chime(){tone(1318.5,0,.6,.3);tone(1975.5,.12,.8,.22)}     // small bell
 function finale(){tone(1046.5,0,.5,.3);tone(1318.5,.15,.5,.3);tone(1568,.3,.9,.3)}
 function tickSound(){tone(880,0,.08,.12)}
 function buzz(ms){try{navigator.vibrate?.(ms)}catch(e){}}
-function tickEx(pid,id){const d=today(),day=wlog[d]||(wlog[d]={}),list=new Set(day[pid]||[]);if(list.has(id))return;list.add(id);day[pid]=[...list];wpersist(d);checkBadges();if(prog===pid&&!$('v-workouts').hidden){const y=scrollY;drawProg();drawSide();scrollTo(0,y)}}
+function tickEx(pid,id){const d=today(),day=wlog[d]||(wlog[d]={}),list=new Set(day[pid]||[]);if(list.has(id))return;list.add(id);day[pid]=[...list];wpersist(d);if(prog===pid&&!$('v-workouts').hidden){const y=scrollY;drawProg();drawSide();scrollTo(0,y)}}
 function startTimer(id){
  audio();
  const pid=id.split('.')[0];
@@ -105,7 +105,7 @@ $('prog').addEventListener('change',e=>{const c=e.target.closest('[data-ex]');if
  if(c.checked)list.add(c.dataset.ex);else list.delete(c.dataset.ex);
  if(list.size)day[prog]=[...list];else delete day[prog];
  if(!Object.keys(day).length)delete wlog[d];
- wpersist(d);checkBadges();
+ wpersist(d);
  const y=scrollY;drawProg();drawSide();scrollTo(0,y);
  document.querySelector(`[data-ex="${c.dataset.ex}"]`)?.focus({preventScroll:true})});
 

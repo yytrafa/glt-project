@@ -69,7 +69,7 @@ function drawSide(){if(!$('wkn'))return;
 function drawStatic(){
  $('srcs').innerHTML=SRCS.map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join('');
 }
-function wrender(){drawProgs();drawProg();drawSide();checkBadges()}
+function wrender(){drawProgs();drawProg();drawSide()}
 
 function wpersist(d){
  wsaveLocal();if(!wcol)return;

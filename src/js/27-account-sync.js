@@ -48,6 +48,7 @@ async function connect(){
    if(c&&(!loc||(c.updated||0)>(loc.updated||0))){try{localStorage.setItem(CWK(),JSON.stringify(c))}catch(e){}setCustom(c);if(!$('v-workouts').hidden)wrender()}
    else if(loc&&(!c||(loc.updated||0)>(c.updated||0)))db.doc(cloudPath()+'/meta/custom').set({p:JSON.stringify(loc),updated:loc.updated||Date.now()}).catch(()=>{})}).catch(()=>{});
   db.doc(cloudPath()+'/meta/streaks').get().then(sn=>{if(me===pkey()&&sn&&sn.exists)stkMerge(sn.data());else if(me===pkey()&&STK.best)stkSave()}).catch(()=>{});
+  avSync();
   wcol=db.collection(cloudPath()+'/workouts');
   unsubs.push(watch(wcol,snap=>{
    if(me!==pkey())return;
@@ -70,7 +71,7 @@ function switchPlayer(n){
 }
 // shows the data of whoever is current now: after a username switch, a sign-in or a sign-out
 function reloadPlayer(){
- Object.values(timers).forEach(clearTimeout);Object.values(wtimers).forEach(clearTimeout);undo=[];sel=null;loadLocal();loadCustom();stkLoad();wloadLocal();showPlayer();render();wrender();setSync('Loading your data…');connect();
+ Object.values(timers).forEach(clearTimeout);Object.values(wtimers).forEach(clearTimeout);undo=[];sel=null;loadLocal();avLoad();loadCustom();stkLoad();wloadLocal();showPlayer();render();wrender();setSync('Loading your data…');connect();
 }
 $('playerbtn').addEventListener('click',()=>{if(acct){location.hash='#settings';return}const o=$('pform').hidden;$('pform').hidden=!o;$('playerbtn').setAttribute('aria-expanded',String(o));if(o){$('pinput').value=player;$('perr').textContent='';$('pinput').focus();$('pinput').select()}});
 $('pcancel').addEventListener('click',()=>{$('pform').hidden=true;$('playerbtn').setAttribute('aria-expanded','false')});

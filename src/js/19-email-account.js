@@ -76,6 +76,7 @@ async function carryGuest(){
  localStorage.setItem(LSWK(),JSON.stringify(mergeDone(lsJson(LSWK())||{},gw)));
  if(gc&&!lsJson(CWK()))localStorage.setItem(CWK(),JSON.stringify(gc));
  if(gs&&!lsJson(STKK()))localStorage.setItem(STKK(),JSON.stringify(gs));
+ avCarry(from);
  localStorage.setItem('carried-v1',JSON.stringify([...carried(),from]));
  player='guest-'+Array.from({length:8},()=>Math.floor(Math.random()*36).toString(36)).join('');remember(player);
 }

@@ -50,6 +50,6 @@ function drawTrend(){
  svg.innerHTML=g;
 }
 
-function render(){setTimeout(checkBadges,0);try{drawStreak()}catch(e){}const per=agg();drawCourt(per);drawEntry(per);drawStats(per);
+function render(){setTimeout(playerCheck,0);try{drawStreak()}catch(e){}const per=agg();drawCourt(per);drawEntry(per);drawStats(per);
  document.querySelectorAll('.range button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===range))}
 

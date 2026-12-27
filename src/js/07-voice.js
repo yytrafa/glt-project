@@ -89,7 +89,7 @@ $('addset').addEventListener('click',()=>{
  if(!(a>=1)||!(m>=0))return flash('You need at least one attempt',1);
  if(m>a)return flash('Makes can\'t be more than attempts',1);
  if(a>500)return flash('Too many attempts for one set',1);
- add(sel,m,a);undo.push({d:today(),id:sel,m,a});render();flash(`Set added: ${m} of ${a}`);
+ add(sel,m,a);undo.push({d:today(),id:sel,m,a});render();shotFx(sel,m,a);flash(`Set added: ${m} of ${a}`);
 });
 $('undo').addEventListener('click',()=>{const u=undo.pop();if(!u)return;
  const v=sessions[u.d];const x=v&&v.shots[u.id];if(x){x.m-=u.m;x.a-=u.a;if(x.a<=0)delete v.shots[u.id];if(!Object.keys(v.shots).length)delete sessions[u.d];persist(u.d)}
