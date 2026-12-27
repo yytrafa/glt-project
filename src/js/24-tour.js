@@ -4,14 +4,15 @@ const TCOURT=(hl,extra='')=>`<svg viewBox="0 0 200 150" class="tcourt"><rect x="
  ${[[22,30],[44,84],[70,108],[100,116],[130,108],[156,84],[178,30],[100,74]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="8" fill="${i===hl?'var(--go)':'rgba(255,255,255,.85)'}" stroke="rgba(0,0,0,.35)"/>`).join('')}
  ${hl>=0?`<circle cx="22" cy="30" r="13" fill="none" stroke="var(--accent)" stroke-width="2.5" class="tpulse"/>`:''}${extra}</svg>`;
 const TFINGER=(x,y)=>`<g class="tfinger" transform="translate(${x} ${y})"><path d="M0 0c3-1 5 1 5 4v9l6 1c3 1 4 3 3 6l-3 10H2l-7-11c-1-2 1-4 3-3l2 2V4c0-2 0-3 0-4z" fill="#fff" stroke="#222" stroke-width="1.3"/></g>`;
+const TVBOX=vCanListen?'Listen hands-free':'Count by voice';
 const TOUR=[
  {t:'Welcome to GLT',d:'Green Light Training. Log every shot, follow workouts and watch yourself get better.',pic:()=>`<div class="tlogo">${(document.querySelector('header .logo')||{outerHTML:''}).outerHTML}</div>`},
  {t:'1. Tap a spot',d:'Pick where you shoot from on the court.',pic:()=>TCOURT(0,TFINGER(26,34))},
  {t:'2. Made or missed',d:'Tap after every shot. The spot turns green as you shoot better.',pic:()=>`<div class="tmock"><div class="tbig">7<small>/10</small> <em>70%</em></div><div class="trow"><span class="tb go">Made +1</span><span class="tb miss">Missed +1</span></div><div class="tstreak">🔥 4 in a row</div></div>`},
- {t:'3. Just talk to the app',voice:1,steps:['Tap the voice box','Tap the mic on your keyboard','Say the spot, then in or out after every shot'],pic:()=>`<div class="tvoice" id="tvoice">
+ {t:'3. Just talk to the app',voice:1,steps:[...(vCanListen?['Tap Listen hands-free','Put the phone down']:['Tap the voice box','Tap the mic on your keyboard']),'Say the spot, then in or out after every shot'],pic:()=>`<div class="tvoice" id="tvoice">
   <div class="tvspot"><span class="tvdot"></span><b id="tvspot">Pick a spot</b><span class="tvnum"><b id="tvm">0</b> made · <b id="tva">0</b> shots</span></div>
   <div class="tvbubble" id="tvbub">🎤 …</div>
-  <div class="tvbox" id="tvbox"><span id="tvtxt" class="tvph">Count by voice</span><span class="tcaret"></span></div>
+  <div class="tvbox" id="tvbox"><span id="tvtxt" class="tvph">${TVBOX}</span><span class="tcaret"></span></div>
   <div class="tvkb" id="tvkb"><i></i><i></i><i></i><i></i><i></i><i></i><i class="sp"></i><span class="tvmic" id="tvmic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span></div>
   <div class="tvok" id="tvok">✓ Saved: 2 of 3 from the left corner</div>
   <svg class="tvfinger" id="tvfinger" viewBox="-8 -2 26 34">${TFINGER(0,0).replace('class="tfinger"','')}</svg>
@@ -29,13 +30,13 @@ function tvRun(){tvStop();const v=$('tvoice');if(!v)return;const pg=v.closest('.
  const at=(ms,f)=>tvT.push(setTimeout(f,ms));
  const step=k=>st.forEach((li,i)=>li.classList.toggle('on',i===k));
  const fin=(x,y,tap)=>{const f=$('tvfinger');f.style.left=x;f.style.top=y;f.classList.toggle('tap',!!tap)};
- const reset=()=>{v.className='tvoice';$('tvspot').textContent='Pick a spot';$('tvm').textContent=0;$('tva').textContent=0;$('tvtxt').textContent='Count by voice';$('tvtxt').className='tvph';$('tvbub').textContent='🎤 …';step(-1);fin('70%','108%');$('tvfinger').style.opacity=1};
- if(matchMedia('(prefers-reduced-motion: reduce)').matches){v.className='tvoice kb listen done';$('tvspot').textContent='Left corner';$('tvm').textContent=2;$('tva').textContent=3;$('tvtxt').textContent='left corner in in out';$('tvtxt').className='';$('tvbub').textContent='“left corner, in, in, out”';step(2);return}
+ const reset=()=>{v.className='tvoice';$('tvspot').textContent='Pick a spot';$('tvm').textContent=0;$('tva').textContent=0;$('tvtxt').textContent=TVBOX;$('tvtxt').className='tvph';$('tvbub').textContent='🎤 …';step(-1);fin('70%','108%');$('tvfinger').style.opacity=1};
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){v.className='tvoice listen done'+(vCanListen?'':' kb');$('tvspot').textContent='Left corner';$('tvm').textContent=2;$('tva').textContent=3;$('tvtxt').textContent='left corner in in out';$('tvtxt').className='';$('tvbub').textContent='“left corner, in, in, out”';step(2);return}
  reset();
  at(400,()=>{step(0);fin('50%','46%')});
  at(1100,()=>{fin('50%','46%',1);v.classList.add('focus')});
- at(1500,()=>{fin('50%','46%');v.classList.add('kb')});
- at(2100,()=>{step(1);fin('86%','80%')});
+ at(1500,()=>{fin('50%','46%');v.classList.add(vCanListen?'listen':'kb')});
+ at(2100,()=>{step(1);if(vCanListen)$('tvfinger').style.opacity=0;else fin('86%','80%')});
  at(2800,()=>{fin('86%','80%',1);v.classList.add('listen')});
  at(3300,()=>{step(2);$('tvfinger').style.opacity=0});
  const words=[['left corner',()=>{$('tvspot').textContent='Left corner';v.classList.add('spot')}],['in',()=>{$('tvm').textContent=1;$('tva').textContent=1}],['in',()=>{$('tvm').textContent=2;$('tva').textContent=2}],['out',()=>{$('tva').textContent=3}]];

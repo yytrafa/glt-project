@@ -133,6 +133,8 @@ try {
     const frac = t => p.waitForFunction(x => document.getElementById('sfrac').textContent === x, t, { timeout: 4000 });
     await p.locator('#voice').click();
     await rounds(1);
+    assert.ok(await p.locator('#vkb').isHidden(), 'the keyboard box shows next to the listen button');
+    await p.locator('.entry').screenshot({ path: join(shots, 'hands-free-on.png') });
     await last('say', ['left corner in', false]);                          // still being heard: counted once
     await frac('1 of 1');
     await last('say', ['left corner in', true]);
@@ -156,6 +158,7 @@ try {
     assert.equal(await p.locator('#voice').getAttribute('aria-pressed'), 'false');
     await p.waitForTimeout(300);
     assert.equal(await p.evaluate(() => window.recs.length), 4, 'kept asking for a refused microphone');
+    assert.ok(await p.locator('#vtext').isVisible(), 'no keyboard box after listening failed');
     await p.locator('#voice').scrollIntoViewIfNeeded();
     await p.screenshot({ path: join(shots, 'hands-free.png') });
     await c.close();
