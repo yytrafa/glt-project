@@ -55,7 +55,7 @@ nav.tabs a{min-width:0}
 .btoast small{display:block;color:var(--go);font-weight:700;font-size:12.5px}.btoast b{display:block;font-size:17px}.btoast span{display:block;color:#a3a3a3;font-size:13px}
 @media(prefers-reduced-motion:reduce){.btoast{transition:none}}
 
-.voicerow{margin-top:10px}
+.voicerow{margin-top:10px}.voice:not([hidden])+.vkb{margin-top:12px}.voice[hidden],.vkb[hidden],.vpill[hidden]{display:none}.vhelprow:has(#vhow[hidden]){grid-template-columns:1fr}
 .voice{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;border-radius:14px;border:2px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700;font-size:16px;cursor:pointer}
 .voice svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .voice.live{border-color:var(--go);color:var(--go);background:color-mix(in srgb,var(--go) 10%,transparent)}
