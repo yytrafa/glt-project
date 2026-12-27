@@ -40,7 +40,7 @@ let vFT=null,vFQ=[],vFBusy=false;
 function vFlash(k){vFQ.push(k);if(!vFBusy)vFNext()}
 function vFNext(){const k=vFQ.shift();const f=$('vfeed');const b=$('vkb').hidden&&vOn;if(!k){vFBusy=false;if(b)$('vlabel').textContent='Listening… tap to stop';vFT=setTimeout(()=>f.classList.remove('show'),1600);return}vFBusy=true;clearTimeout(vFT);
  f.className='vfeed '+k;f.textContent=k==='make'?'Make':k==='miss'?'Miss':'Pick a spot first';if(b)$('vlabel').textContent=f.textContent;void f.offsetWidth;f.classList.add('show','pop');setTimeout(vFNext,vFQ.length?650:250)}
-function vSet(on,msg){vOn=on;$('voice').setAttribute('aria-pressed',on);$('voice').classList.toggle('live',on);$('vlabel').textContent=on?'Listening… tap to stop':'Talk and count, no hands';$('vhint').textContent=msg!=null?msg:(on?vHintText():'')}
+function vSet(on,msg){vOn=on;$('vhint').classList.remove('err');$('voice').setAttribute('aria-pressed',on);$('voice').classList.toggle('live',on);$('vlabel').textContent=on?'Listening… tap to stop':'Talk and count, no hands';$('vhint').textContent=msg!=null?msg:(on?vHintText():'')}
 /* Hands-free listening on iPhone and iPad. The keyboard mic belongs to the phone, which turns it off by itself, and a page can't press it again.
    Here the page listens itself: whenever the phone ends a listening round, a new one starts, until the player stops it. */
 const vIsIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -68,7 +68,7 @@ function vListen(){
   if(err&&err!=='no-speech'&&err!=='aborted'&&++vFails>5)return vGiveUp();vAgain(err&&err!=='no-speech'?1000:150)};
  quiet(vEver?25000:8000);
  try{r.start()}catch(e){if(++vFails>5)vGiveUp();else vAgain(600)}}
-function vGiveUp(denied){vStop();vBox(true);$('vhint').textContent=denied?'The microphone was not allowed. Tap the button again and choose Allow, or use the box':'Listening stopped working here. Tap the button to try again, or use the box and the keyboard mic'}
+function vGiveUp(denied){vStop();vBox(true);$('vhint').classList.add('err');$('vhint').textContent=denied?'The microphone was not allowed. Tap the button again and choose Allow, or use the box':'Listening stopped working here. Tap the button to try again, or use the box and the keyboard mic'}
 function vStart(){vFails=0;vSet(true);vKeepAwake(true);$('vtext').blur();vListen()}
 function vStop(){vSet(false);vDrop();vKeepAwake(false)}
 $('voice').addEventListener('click',()=>{if(vOn)vStop();else vStart()});
@@ -86,7 +86,7 @@ function vFromText(){const raw=$('vtext').value;if(raw===vSeen)return;vSeen=raw;
  if(!fresh.length){if(said)$('vhint').textContent=`Heard "${said.slice(0,40)}". Say a spot, then in or out. Not caught? Try make or miss`;return}
  vApply(fresh)}
 $('voice').hidden=!vCanListen;vBox(!vCanListen);$('vhint').textContent=vCanListen?'Tap the button once and put the phone down. Say a spot like "left corner", then "in" or "out"':'Tap the box, then the mic under the keyboard. Say a spot like "left corner", then "in" or "out"';
-for(const ev of ['input','keyup','change','compositionend'])$('vtext').addEventListener(ev,()=>{$('vtext').scrollLeft=$('vtext').scrollWidth;clearTimeout(vDeb);vDeb=setTimeout(vFromText,600)});
+for(const ev of ['input','keyup','change','compositionend'])$('vtext').addEventListener(ev,()=>{$('vhint').classList.remove('err');$('vtext').scrollLeft=$('vtext').scrollWidth;clearTimeout(vDeb);vDeb=setTimeout(vFromText,600)});
 setInterval(()=>{if(document.activeElement===$('vtext'))vFromText()},1500);
 $('vtext').addEventListener('blur',()=>{clearTimeout(vDeb);vFromText()});
 $('vclear').addEventListener('click',()=>{$('vtext').value='';vDone=0;vLastSpot=null;vSeen='';$('vhint').textContent='Cleared';$('vtext').focus()});

@@ -159,6 +159,7 @@ try {
     await p.waitForTimeout(300);
     assert.equal(await p.evaluate(() => window.recs.length), 4, 'kept asking for a refused microphone');
     assert.ok(await p.locator('#vtext').isVisible(), 'no keyboard box after listening failed');
+    assert.ok(await p.locator('#vhint').isVisible(), 'does not say why listening stopped');
     await p.locator('#voice').scrollIntoViewIfNeeded();
     await p.screenshot({ path: join(shots, 'hands-free.png') });
     await c.close();
