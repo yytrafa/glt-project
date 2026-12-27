@@ -160,9 +160,9 @@ function stageLoop(now){if($('v-player').hidden||document.hidden){prunning=false
 function stageStart(){if(prunning)return;prunning=true;requestAnimationFrame(stageLoop)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('v-player').hidden)stageStart()});
 function drawPlayer(){
- const e=earned(),l=levelOf(e),a=levelAt(l),b=levelAt(l+1);let makes=0,days=0;for(const d in sessions){const m=sessTotals(sessions[d]);makes+=m.m;if(m.a)days++}
+ const e=earned(),l=levelOf(e),a=levelAt(l),b=levelAt(l+1);
  $('playerbox').innerHTML=`<section class="pprog"><div class="pline"><span>${usd(b-e)} more to level ${l+1}</span><b>Level ${l+1}</b></div><div class="pxp"><i style="width:${(e-a)/(b-a)*100}%"></i></div>
-  <div class="pstats"><div><b>${usd(e)}</b><span>earned ever</span></div><div><b>${makes.toLocaleString('en-US')}</b><span>makes</span></div><div><b>${days}</b><span>shooting days</span></div></div></section>
+  <div class="pstats"><b>${usd(e)}</b><span>earned ever</span></div></section>
  <div class="pdress" id="pdress"><section class="pstage"><div class="pinfo"><b class="pname2">${esc(who())}</b><span class="plevel">Level ${l} · ${levelName(l)}</span></div><div class="pmoney" id="pmoney"></div>
   <canvas id="pcanvas" role="img" aria-label="Your player. Drag to turn"></canvas><div class="pact" id="pact"></div></section>
  <div class="pcats" role="group" aria-label="Shop">${PCATS.map(([k,n])=>`<button type="button" data-pcat="${k}">${n}</button>`).join('')}</div></div>
