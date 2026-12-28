@@ -9,7 +9,7 @@ const TOUR=[
  {t:'Welcome to GLT',d:'Green Light Training. Log every shot, follow workouts and watch yourself get better.',pic:()=>`<div class="tlogo">${(document.querySelector('header .logo')||{outerHTML:''}).outerHTML}</div>`},
  {t:'1. Tap a spot',d:'Pick where you shoot from on the court.',pic:()=>TCOURT(0,TFINGER(26,34))},
  {t:'2. Made or missed',d:'Tap after every shot. The spot turns green as you shoot better.',pic:()=>`<div class="tmock"><div class="tbig">7<small>/10</small> <em>70%</em></div><div class="trow"><span class="tb go">Made +1</span><span class="tb miss">Missed +1</span></div><div class="tstreak">🔥 4 in a row</div></div>`},
- {t:'3. Just talk to the app',voice:1,steps:[...(vCanListen?['Tap “Talk and count, no hands”','Put the phone down']:['Tap the voice box','Tap the mic on your keyboard']),'Say the spot, then in or out after every shot'],pic:()=>`<div class="tvoice" id="tvoice">
+ {t:'3. Just talk to the app',voice:1,steps:[...(vCanListen?['Tap “Talk and count, no hands”','Put the phone down']:['Tap the voice box','Tap the mic on your keyboard']),'Say the spot, then in or out after every shot'],tip:'Best with headphones that have a mic',pic:()=>`<div class="tvoice" id="tvoice">
   <div class="tvspot"><span class="tvdot"></span><b id="tvspot">Pick a spot</b><span class="tvnum"><b id="tvm">0</b> made · <b id="tva">0</b> shots</span></div>
   <div class="tvbubble" id="tvbub">🎤 …</div>
   <div class="tvbox" id="tvbox"><span id="tvtxt" class="tvph">${TVBOX}</span><span class="tcaret"></span></div>
@@ -44,7 +44,7 @@ function tvRun(){tvStop();const v=$('tvoice');if(!v)return;const pg=v.closest('.
  at(8400,()=>v.classList.add('done'));
  at(11000,tvRun)}
 
-function tourShow(){const tr=$('ttrack');tr.innerHTML=TOUR.map((p,i)=>`<section class="tpage" aria-hidden="${i!==0}"><div class="tpic">${p.pic()}</div><h2>${p.t}</h2>${p.steps?`<ol class="tsteps">${p.steps.map(x=>`<li>${x}</li>`).join('')}</ol>`:`<p>${p.d}</p>`}</section>`).join('');
+function tourShow(){const tr=$('ttrack');tr.innerHTML=TOUR.map((p,i)=>`<section class="tpage" aria-hidden="${i!==0}"><div class="tpic">${p.pic()}</div><h2>${p.t}</h2>${p.steps?`<ol class="tsteps">${p.steps.map(x=>`<li>${x}</li>`).join('')}</ol>`:`<p>${p.d}</p>`}${p.tip?`<p class="ttip">🎧 ${p.tip}</p>`:''}</section>`).join('');
  $('tdots').innerHTML=TOUR.map((_,i)=>`<button aria-label="Page ${i+1}"></button>`).join('');
  $('tdots').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>tGo(i));
  $('tour').hidden=false;document.body.classList.add('gated');tGo(0)}
