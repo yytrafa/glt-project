@@ -434,6 +434,19 @@ try {
     };
     assert.deepEqual(await Promise.all([visit({}), visit({ 'gate-v1': '{"uid":null,"name":"guest-abc"}' }), visit({ 'counted-v1': '{"day":"2026-01-02","today":["open"],"ever":[]}' }), visit({}, true)]), ['1,1', '1,0', '1,0', '0,0']);
   });
+  await step('dates under the trend never print over each other', async () => {
+    const dates = async n => {
+      const c = await browser.newContext({ viewport: { width: 320, height: 640 } }), p = await c.newPage(); p.on('pageerror', e => errors.push(e.message)); await serve(p);
+      const days = Object.fromEntries(Array.from({ length: n }, (_, i) => ['2025-12-' + String(i + 1).padStart(2, '0'), { shots: { t3: { m: 5, a: 10 } } }]));
+      await p.addInitScript(d => { for (const [k, v] of Object.entries({ 'tour-v1': '1', 'gate-v1': '{"uid":null,"name":"demo"}', 'player-v1': 'demo', 'shot-tracker-v1:demo': d })) localStorage.setItem(k, v); }, JSON.stringify(days));
+      await p.goto('http://glt.test/');
+      const t = await p.locator('#trend text').evaluateAll(a => a.filter(x => x.textContent.includes('/')).map(x => { const r = x.getBoundingClientRect(); return { t: x.textContent, l: r.left, r: r.right }; }));
+      await c.close();
+      assert.ok(t.length > 1, `${n} sessions: dates are missing`); assert.equal(t.at(-1).t, String(n).padStart(2, '0') + '/12', 'the newest session has no date');
+      t.forEach((x, i) => assert.ok(!i || x.l - t[i - 1].r >= 2, `${n} sessions: ${i && t[i - 1].t} and ${x.t} overlap`));
+    };
+    await Promise.all([2, 8, 14, 18, 20].map(dates));
+  });
   await step('a day with hundreds of shots fits a small phone', async () => {
     const ctx = await browser.newContext({ viewport: { width: 375, height: 740 } });
     const p = await ctx.newPage(); await serve(p);

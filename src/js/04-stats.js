@@ -45,8 +45,9 @@ function drawTrend(){
  const pts=days.map((d,i)=>{const t=sessTotals(sessions[d]);return{x:X(i),all:t.m/t.a*100,t3:t.a3?t.m3/t.a3*100:null,d}});
  const line=(k,c)=>{const ps=pts.filter(p=>p[k]!=null);if(!ps.length)return'';return `<polyline fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" points="${ps.map(p=>p.x+','+Y(p[k])).join(' ')}"/>`+ps.map(p=>`<circle cx="${p.x}" cy="${Y(p[k])}" r="3.5" fill="${c}"/>`).join('')};
  g+=line('t3','var(--cold)')+line('all','var(--accent)');
- const step=Math.ceil(days.length/6);
- pts.forEach((p,i)=>{if(i%step===0||i===days.length-1){const [,m,d]=p.d.split('-');g+=`<text x="${p.x}" y="${H-6}" text-anchor="middle">${d}/${m}</text>`}});
+ // counted back from the newest session, at least 40px apart, so two dates never print over each other
+ const step=Math.max(Math.ceil(days.length/6),Math.ceil(40/(X(1)-X(0))));
+ pts.forEach((p,i)=>{if((days.length-1-i)%step===0){const [,m,d]=p.d.split('-');g+=`<text x="${p.x}" y="${H-6}" text-anchor="middle">${d}/${m}</text>`}});
  svg.innerHTML=g;
 }
 
