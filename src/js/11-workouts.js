@@ -49,7 +49,7 @@ function drawProg(){
  const ids=allIds(p);const n=ids.filter(i=>done.has(i)).length;
  const grp=MENU.find(m=>m.ids.includes(p.id));
  let h=`<div class="kicker">${grp?grp.g:(p.kicker||'')}${usesPlace(p.id)?(place==='home'?' · At home':' · In the gym'):''}</div><h2>${p.n}</h2>${usesPlace(p.id)?placeSwitch():''}<div class="freq">${p.freq}</div>${p.shots?`<div class="shotsbig"><b>${p.shots}</b> makes in this workout</div>`:''}<p class="intro">${p.intro}</p>
- <div class="pbar"><span>Today: ${n} of ${ids.length} exercises</span><span class="track"><span class="fill" style="width:${n/ids.length*100}%"></span></span></div><button class="startall" data-timer="${ids[0]}">${PLAY}Start workout</button>`;
+ <div class="pbar"><span>Today: ${n} of ${ids.length} exercises</span><span class="track"><span class="fill" style="width:${n/ids.length*100}%"></span></span></div>${p.stages?p.groups.map((g,gi)=>`<button class="startall" data-timer="${exId(p.id,gi,0)}">${PLAY}Stage ${gi+1}${g.note?' · '+g.note.split(' · ')[0].toLowerCase():''}</button>`).join(''):`<button class="startall" data-timer="${ids[0]}">${PLAY}Start workout</button>`}`;
  p.groups.forEach((g,gi)=>{
   h+=`<div class="grp"><h3>${g.g}</h3>${g.note?`<div class="gnote">${g.note}</div>`:''}${g.pair?'<div class="gnote">Alternate: one set of each, then rest</div>':''}`;
   g.ex.forEach((e0,i)=>{const id=exId(p.id,gi,i);const on=done.has(id);const e=eff(p.id,id,e0);

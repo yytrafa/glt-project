@@ -38,7 +38,9 @@ function pairSteps(p,A,B){const a=exSets(p,A.e,A.id),b=exSets(p,B.e,B.id),n=Math
 }
 function planFrom(pid,fromId){
  const p=PROGRAMS.find(x=>x.id===pid),units=[];
- p.groups.forEach((g,gi)=>{const items=g.ex.map((e,i)=>{const id=exId(p.id,gi,i);return{e:eff(p.id,id,e),id}});
+ // stages: 1 = every group is a workout of its own for other weeks, so the timer stays in the group it started in
+ const only=p.stages?+fromId.split('.')[1]:null;
+ p.groups.forEach((g,gi)=>{if(only!==null&&gi!==only)return;const items=g.ex.map((e,i)=>{const id=exId(p.id,gi,i);return{e:eff(p.id,id,e),id}});
   if(g.pair)for(let i=0;i<items.length;i+=2)units.push(items.slice(i,i+2));else items.forEach(x=>units.push([x]))});
  let k=units.findIndex(u=>u.some(x=>x.id===fromId));if(k<0)k=0;
  const build=u=>u.length===2?pairSteps(p,u[0],u[1]):exSteps(p,u[0].e,u[0].id);

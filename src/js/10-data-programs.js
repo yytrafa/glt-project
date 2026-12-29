@@ -28,7 +28,7 @@ const PROGRAMS=[
   {n:'Side-to-side catch',d:'6 × 4 passes',r:'20 seconds',w:'The coach passes a medicine ball to the right or left. Slide a step and catch it.'}]}],
  steps:['Weeks 1 and 2: Stage 1 only, plus two drills from Stage 2. Focus on a low stance and quiet stops.','Weeks 3 and 4: all of Stage 2, plus two drills from Stage 3.','Weeks 5 and 6: all of Stage 3, and the coach calls a change of direction in the middle of the Stage 2 drills.','Every rep at full speed. When speed clearly drops, stop.']},
 
-{id:'plyo',n:'Explosiveness',t:'A 6-week jump program, step by step',time:'20 min',freq:'Once or twice a week · at least 6 weeks',
+{id:'plyo',stages:1,n:'Explosiveness',t:'A 6-week jump program, step by step',time:'20 min',freq:'Once or twice a week · at least 6 weeks',
  intro:'Count ground contacts: 80 to 120 per session in Stage 1 and 100 to 140 in Stage 2. Rest fully for 50 to 80 seconds between sets. Move up to Stage 2 only when every landing is quiet and the knees don\'t cave in.',
  groups:[
  {g:'Stage 1: Repeated jumps',note:'Weeks 1 to 3',ex:[
