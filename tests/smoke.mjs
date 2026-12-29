@@ -89,6 +89,15 @@ try {
     const names = (await steps('full', 'full.1.0', 6)).map(x => x.split(' | ')[0]);
     assert.notEqual(names[0], names[1]); assert.deepEqual(names, [names[0], names[1], names[0], names[1], names[0], names[1]]);
   });
+  await step('the jump program runs one stage at a time', async () => {
+    await go('#w-plyo'); const names = await page.locator('#prog .grp .nm').allTextContents(); assert.equal(names.length, 10);
+    for (const [k, own] of [[0, names.slice(0, 5)], [1, names.slice(5)]]) {
+      await page.locator('#prog .startall').nth(k).click(); const seen = new Set();
+      for (let i = 0; i < 80 && await page.locator('#tword').textContent() !== 'Done'; i++) { seen.add(await page.locator('#tname').textContent()); await page.locator('#tbskip').click(); }
+      assert.equal(await page.locator('#tword').textContent(), 'Done'); await page.locator('#tstop').click();
+      assert.deepEqual([...seen], own);
+    }
+  });
   await step('timer Skip moves on without ticking the exercise', async () => {
     const ticked = () => page.locator('#prog [data-ex]:checked').count();
     const before = await ticked();
