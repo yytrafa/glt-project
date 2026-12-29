@@ -26,7 +26,7 @@ function srcEx(pids,home){const out=[];
 const uniq=a=>{const seen=new Set();return a.filter(x=>{const k=x.n.toLowerCase();if(seen.has(k))return false;seen.add(k);return true})};
 // split "3 × 8 per leg" into sets and what one set is
 const splitDose=d=>{const m=String(d).match(/^(\d+)\s*×\s*(.+)$/);return m?{s:+m[1],x:m[2]}:{s:0,x:String(d)}};
-function workSecs(x){const two=/per (side|leg|arm|hand)|each way|of each/.test(x)?2:1;
+function workSecs(x,name){const two=PARTS[name]?.length||(/per (side|leg|arm|hand)|each way|of each/.test(x)?2:1);
  const m=x.match(/(\d+)(?:\s*to\s*(\d+))?\s*seconds/);if(m)return +(m[2]||m[1])*two;
  const n=Math.max(...(x.match(/\d+/g)||['8']).map(Number));return Math.min(70,Math.max(20,n*3.5))*two}
 // fill the time: add exercises, then more sets, then extra rounds
@@ -45,7 +45,7 @@ function toGroups(fixedA,rounds,fixedB,fixedLabelA,fixedLabelB){
  rounds.forEach((r,ri)=>r.forEach(x=>push((rounds.length>1?`Round ${ri+1} · `:'')+x.g,ex(x))));
  fixedB.forEach(x=>push(fixedLabelB,ex(x)));
  return groups}
-const mk=(x,sets,rest,max,lab)=>{const sd=splitDose(x.d);return{...x,x:sd.x,s0:sd.s?undefined:false,sets:sd.s?sets:1,adj:!!sd.s,max,rest,work:workSecs(sd.x),g:lab||x.g}};
+const mk=(x,sets,rest,max,lab)=>{const sd=splitDose(x.d);return{...x,x:sd.x,s0:sd.s?undefined:false,sets:sd.s?sets:1,adj:!!sd.s,max,rest,work:workSecs(sd.x,x.n),g:lab||x.g}};
 
 function buildGym(a,T){
  const home=a.place==='home',L=a.level,sets={low:2,medium:3,high:4}[L],max=sets+1;

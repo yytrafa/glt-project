@@ -123,12 +123,12 @@ const PROGRAMS=[
   {n:'Vertical jump with a quiet landing',d:'3 × 4'},
   {n:'1.5-meter skater bounds',d:'3 × 5 per side'},
   {n:'Medicine ball chest pass to a wall or partner',d:'3 × 5'}]},
- {g:'2. Strength, superset A',note:'12 minutes',ex:[
-  {n:'Goblet squat or trap bar deadlift',d:'3 × 6 to 8'},
-  {n:'Pull-up or inverted row',d:'3 × 6 to 10'}]},
- {g:'3. Strength, superset B',note:'12 minutes',ex:[
-  {n:'Bulgarian split squat',d:'3 × 8 per leg'},
-  {n:'Push-ups or dumbbell bench press',d:'3 × 8 to 12'}]},
+ {g:'2. Strength, superset A',note:'12 minutes',pair:1,ex:[
+  {n:'Goblet squat or trap bar deadlift',d:'3 × 6 to 8',r:'90 seconds'},
+  {n:'Pull-up or inverted row',d:'3 × 6 to 10',r:'90 seconds'}]},
+ {g:'3. Strength, superset B',note:'12 minutes',pair:1,ex:[
+  {n:'Bulgarian split squat',d:'3 × 8 per leg',r:'90 seconds'},
+  {n:'Push-ups or dumbbell bench press',d:'3 × 8 to 12',r:'90 seconds'}]},
  {g:'4. Injury prevention',note:'10 minutes',ex:[
   {n:'Nordic hamstring curl',d:'2 × 4'},
   {n:'Copenhagen plank',d:'2 × 20 seconds per side'},
