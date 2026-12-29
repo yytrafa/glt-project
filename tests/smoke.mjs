@@ -78,6 +78,17 @@ try {
     await page.locator('#tstop').click();
     await page.locator('#tbar').waitFor({ state: 'hidden' });
   });
+  await step('timer runs every drill of a series, and supersets back to back', async () => {
+    const steps = async (prog, from, stop) => {
+      await go('#w-' + prog); await page.locator(`#prog [data-timer="${from}"]`).click(); await page.locator('#tbskip').click(); const out = [];
+      for (let i = 0; i < 60 && out.length < stop; i++) { if (await page.locator('#tword').textContent() === 'Work') out.push(`${await page.locator('#tname').textContent()} | ${await page.locator('#tphase').textContent()}`); await page.locator('#tbskip').click(); }
+      await page.locator('#tstop').click(); return out;
+    };
+    assert.deepEqual((await steps('bhtwo', 'bhtwo.2.0', 6)).map(x => x.split(' · ')[1]), ['Pound', 'In-and-out', 'V-dribble', 'Pound', 'In-and-out', 'V-dribble']);
+    assert.deepEqual((await steps('full', 'full.5.0', 4)).map(x => x.split(' · ')[1]), ['Right hip', 'Left hip', 'Right calf', 'Left calf']);
+    const names = (await steps('full', 'full.1.0', 6)).map(x => x.split(' | ')[0]);
+    assert.notEqual(names[0], names[1]); assert.deepEqual(names, [names[0], names[1], names[0], names[1], names[0], names[1]]);
+  });
   await step('timer Skip moves on without ticking the exercise', async () => {
     const ticked = () => page.locator('#prog [data-ex]:checked').count();
     const before = await ticked();

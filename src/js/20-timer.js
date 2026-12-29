@@ -1,5 +1,8 @@
 /* ---------- guided timer: runs through the program from the chosen exercise ---------- */
 const SIDES={'per hand':['Right hand','Left hand'],'per side':['Right side','Left side'],'per leg':['Right leg','Left leg'],'per arm':['Right arm','Left arm'],'of each':['First drill','Second drill']};
+// drills that hold several drills or stretches: one timed part for each. By name, so built workouts get them too
+const PARTS={'Weak-hand pound, in-and-out and V-dribble series':['Pound','In-and-out','V-dribble'],'Two balls at the same time, then alternating':['Same time','Alternating'],
+ 'Static stretches for the hips and calves':['Right hip','Left hip','Right calf','Left calf']};
 const PREST={rcpost:10,rcflow:10,rcgame:10,rcankle:15,shform:20,shspot:30,shdribble:30,shmove:45,shfatigue:20,shfull:30,shtest:45,lplyo:35,lmix:80,plyos:35,plyo:65,strA:80,strB:80,legs:80,upper:80,full:80,core:20,bhpace:30};
 const secsOf=t=>{const m=String(t||'').match(/(\d+)(?:\s*to\s*(\d+))?\s*seconds/);return m?+(m[2]||m[1]):0};
 const restOf=(p,e)=>Math.max(5,Math.round((secsOf(e.r)||PREST[p.id]||20)*(SET.rest||1)/5)*5);
@@ -9,9 +12,9 @@ const sideOf=t=>Object.keys(SIDES).find(k=>t.trim().startsWith(k));
 function exSets(p,e,id){
  const d=pick(e.d),name=pick(e.n),rest=restOf(p,e),sets=[];
  let m=d.match(/^(?:(\d+)\s*×\s*)?(\d+)(?:\s*to\s*(\d+))?\s*seconds(.*)$/);
- if(m){const n=+(m[1]||1),work=+(m[3]||m[2]),side=sideOf(m[4]);
+ if(m){const n=+(m[1]||1),work=+(m[3]||m[2]),parts=PARTS[name]||SIDES[sideOf(m[4])];
   for(let i=1;i<=n;i++){const lab=n>1?`Set ${i} of ${n}`:'One set';
-   sets.push(side?[{k:'work',sec:work,l:`${lab} · ${SIDES[side][0]}`},{k:'switch',sec:5,l:`Next: ${SIDES[side][1]}`},{k:'work',sec:work,l:`${lab} · ${SIDES[side][1]}`}]:[{k:'work',sec:work,l:lab}])}
+   sets.push(parts?parts.flatMap((x,j)=>[...(j?[{k:'switch',sec:5,l:`Next: ${x}`}]:[]),{k:'work',sec:work,l:`${lab} · ${x}`}]):[{k:'work',sec:work,l:lab}])}
  }else{
   m=d.match(/^(\d+)\s*×\s*(.+)$/);
   const n=m?+m[1]:1,raw=m?m[2]:d,what=/^\d+(\s*to\s*\d+)?$/.test(raw.trim())?raw.trim()+' reps':raw;
