@@ -98,6 +98,19 @@ try {
       assert.deepEqual([...seen], own);
     }
   });
+  await step('a double tap on Done does not pause the rest', async () => {
+    await go('#w-agility');
+    await page.locator('#prog .tbtn[data-timer="agility.0.0"]').click();
+    await page.locator('#tbskip').click();
+    assert.equal(await page.locator('#tpause').textContent(), 'Done');
+    await page.locator('#tpause').dblclick();
+    assert.equal(await page.locator('#tword').textContent(), 'Rest');
+    assert.equal(await page.locator('#tpause').textContent(), 'Pause');
+    await page.waitForTimeout(550);
+    await page.locator('#tpause').click();
+    assert.equal(await page.locator('#tpause').textContent(), 'Resume');
+    await page.locator('#tstop').click();
+  });
   await step('timer Skip moves on without ticking the exercise', async () => {
     const ticked = () => page.locator('#prog [data-ex]:checked').count();
     const before = await ticked();

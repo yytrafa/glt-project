@@ -95,10 +95,11 @@ function nextStep(){const st=T.steps[T.i];
  $('tphase').textContent='Workout finished';$('ttime').textContent='0:00';$('tfill').style.width='100%';$('tpause').textContent='Close';
 }
 function stopTimer(){clearInterval(tick);T=null;$('tbar').hidden=true;document.body.classList.remove('timing');try{wake?.release()}catch(e){}wake=null}
-$('tpause').addEventListener('click',()=>{if(!T)return;
+// the second tap of a double tap on Done would pause the rest that follows, or close the finish screen
+$('tpause').addEventListener('click',()=>{if(!T||performance.now()-T.doneAt<500)return;
  if(T.done){stopTimer();return}
  const st=T.steps[T.i];
- if(st.k==='reps'){chime();nextStep();return}
+ if(st.k==='reps'){chime();nextStep();if(T)T.doneAt=performance.now();return}
  if(T.paused){T.paused=false;T.end=performance.now()+T.left*1000;$('tpause').textContent='Pause'}
  else{T.paused=true;T.left=(T.end-performance.now())/1000;$('tpause').textContent='Resume'}});
 // Skip moves on without ticking the exercise off
