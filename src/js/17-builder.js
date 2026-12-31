@@ -152,8 +152,10 @@ function drawBuild(){
   ${wiz.i>0?'<button class="wizback" data-wiz="back">← Back</button>':''}</div>
   ${last?`<a class="tile wizlast" href="#w-custom" style="--c:var(--accent)"><b>Your last built workout</b><span>${last.n} · ${last.time}${last.shots?` · ${last.shots} makes`:''}</span></a>`:''}`;
 }
+let wizTap=null; // the last tap on a question: the second tap of a double tap must not answer the next one
 document.addEventListener('click',e=>{
  const o=e.target.closest('[data-wk]');
+ if(e.target.closest('[data-wk],[data-wiz]')){const l=wizTap;if(l&&e.timeStamp-l.t<350&&Math.hypot(e.clientX-l.x,e.clientY-l.y)<30)return;wizTap={t:e.timeStamp,x:e.clientX,y:e.clientY}}
  if(o){const k=o.dataset.wk;wiz.a[k]=o.dataset.wv;if(k==='type')wiz.a={type:o.dataset.wv};wiz.i++;
   if(wiz.i>=wflow().length){buildWorkout(wiz.a);wiz={a:{},i:0};location.hash='#w-custom';return}
   drawBuild();scrollTo(0,0);return}

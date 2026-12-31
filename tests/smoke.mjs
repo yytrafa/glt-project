@@ -131,6 +131,15 @@ try {
     }
     assert.ok(await page.locator('#prog .ex').count() > 0);
   });
+  await step('a double tap in the workout builder does not answer the next question', async () => {
+    await go('#build');
+    const o = await page.locator('[data-wv="shooting"]').boundingBox(), x = o.x + 150, y = o.y + o.height / 2;
+    await page.mouse.click(x, y); await page.waitForTimeout(80); await page.mouse.click(x, y);
+    assert.match(await page.locator('.wizstep').textContent(), /Question 2 of 4/);
+    await page.waitForTimeout(400); await page.mouse.click(x, y);
+    assert.match(await page.locator('.wizstep').textContent(), /Question 3 of 4/);
+    await page.locator('[data-wiz="back"]').click(); await page.waitForTimeout(400); await page.locator('[data-wiz="back"]').click();
+  });
   await step('settings', async () => {
     await go('#settings');
     await page.locator('[data-skin-set="arena"]').click();
